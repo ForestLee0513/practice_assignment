@@ -59,7 +59,7 @@ def create_app(runtime_factory=None):
         return get_runtime().health()
     # BEGIN D31-A02-02
     # TODO D31-A02-02: FastAPI app에 RAG Router를 등록하세요.
-    pass  # UNIMPLEMENTED_D31-A02-02
+    app.include_router(rag_router)
     # END D31-A02-02
     app.include_router(agent_router)
     return app
