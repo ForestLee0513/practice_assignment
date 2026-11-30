@@ -10,7 +10,7 @@ RagQuestion = Annotated[str, StringConstraints(
 class RagAskRequest(Contract):
     # BEGIN D31-A02-01
     # TODO D31-A02-01: question에 위에서 선언한 검증 타입을 지정하세요.
-    question: Literal['UNIMPLEMENTED_D31-A02-01']
+    question: RagQuestion
     # END D31-A02-01
     category_code: Category | None = None
 
