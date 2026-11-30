@@ -89,11 +89,11 @@ class RagPipeline:
 
             # BEGIN D31-A06-01
             # TODO D31-A06-01: RunnableLambda에서 필요한 Prompt 필드 3개를 선택하고 RAG_PROMPT, model을 LCEL로 연결하세요.
-            raise ServiceError('NOT_IMPLEMENTED', 'UNIMPLEMENTED_D31-A06-01')
+            chain = RunnableLambda(lambda data: {key: data[key] for key in ('question', 'query', 'context')}) | RAG_PROMPT | model
             # END D31-A06-01
             # BEGIN D31-A06-02
             # TODO D31-A06-02: 준비된 dict를 Chain에 입력해 실제 실행하세요.
-            raise ServiceError('NOT_IMPLEMENTED', 'UNIMPLEMENTED_D31-A06-02')
+            message = chain.invoke(prepared)
             # END D31-A06-02
 
             meter.record('rag_generation',start,getattr(message,'usage_metadata',None))
@@ -101,12 +101,13 @@ class RagPipeline:
             raise llm_error(exc) from None
         # BEGIN D31-A06-03
         # TODO D31-A06-03: AIMessage의 content를 기존 Parser로 검증하세요.
-        raise ServiceError('NOT_IMPLEMENTED', 'UNIMPLEMENTED_D31-A06-03')
+        answer = parse_answer(message.content)
         # END D31-A06-03
         allowed={s['source_id']:s for s in prepared['sources']}
         # BEGIN D31-A06-04
         # TODO D31-A06-04: 모델 응답의 Citation이 허용 Source 목록과 일치하지 않으면 출력 계약 오류를 발생시키세요.
-        raise ServiceError('NOT_IMPLEMENTED', 'UNIMPLEMENTED_D31-A06-04')
+        if not citation_ids(answer, allowed):
+            raise ServiceError('OUTPUT_CONTRACT_ERROR', 'rag_citation')
         # END D31-A06-04
         if answer.status!='completed':
             if answer.source_ids or answer.status!='insufficient_evidence':
