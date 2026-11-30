@@ -34,11 +34,14 @@ class RagPipeline:
         before=sorted(candidates.values(),key=lambda d:(d.metadata['distance'],d.metadata['report_id']))[:top_k]
         # BEGIN D31-A05-01
         # TODO D31-A05-01: 현재 질문과 후보 목록으로 Reranker를 호출하세요.
-        raise ServiceError('NOT_IMPLEMENTED', 'UNIMPLEMENTED_D31-A05-01')
+        after=self.reranker.rank(query, before, meter)
         # END D31-A05-01
         # BEGIN D31-A05-04
         # TODO D31-A05-04: 재정렬 전후 report_id 목록을 정렬하여 같지 않으면 출력 계약 오류를 발생시키세요.
-        raise ServiceError('NOT_IMPLEMENTED', 'UNIMPLEMENTED_D31-A05-04')
+        before_ids = sorted(doc.metadata['report_id'] for doc in before)
+        after_ids = sorted(doc.metadata['report_id'] for doc in after)
+        if before_ids != after_ids:
+            raise ServiceError('OUTPUT_CONTRACT_ERROR', 'reranker_report_ids')
         # END D31-A05-04
         info={'query_original':query,'query_search':queries,'category_code':category_code,
               'search_counts':search_counts,'candidate_count_raw':sum(s['count'] for s in search_counts),'candidate_count_after_dedup':len(candidates),'before':[{'report_id':d.metadata['report_id'],'rank':i+1,'distance':d.metadata['distance']} for i,d in enumerate(before)],
@@ -52,7 +55,11 @@ class RagPipeline:
         for doc in docs[:k]:
             # BEGIN D31-A05-03
             # TODO D31-A05-03: Source Metadata와 본문을 합치고 본문을 문서당 3000자 및 remaining 이내로 제한하세요.
-            raise ServiceError('NOT_IMPLEMENTED', 'UNIMPLEMENTED_D31-A05-03')
+            source = source_of(doc)
+            item = {
+                **source,
+                'content': doc.page_content[:3000],
+            }
             # END D31-A05-03
             serialized=json.dumps(item,ensure_ascii=False)
             # JSON overhead까지 보수적으로 제한.
@@ -64,7 +71,8 @@ class RagPipeline:
             remaining-=len(serialized)+2
             # BEGIN D31-A05-02
             # TODO D31-A05-02: 길이 검사를 통과한 item과 해당 Document의 Source를 각각 추가하세요.
-            raise ServiceError('NOT_IMPLEMENTED', 'UNIMPLEMENTED_D31-A05-02')
+            context.append(item)
+            sources.append(source)
             # END D31-A05-02
         return json.dumps(context,ensure_ascii=False),sources
     def run(self, question,query,category_code,k,meter):
