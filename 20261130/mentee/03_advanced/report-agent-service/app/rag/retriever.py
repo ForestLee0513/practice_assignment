@@ -11,19 +11,17 @@ class Retriever:
     def search(self, query, category_code, top_k, meter, exact_ids=None):
         ids=sorted(explicit_ids(query) if exact_ids is None else exact_ids)
         # BEGIN D31-A04-01
-        # TODO D31-A04-01: 현재 질문과 Meter를 사용해 E5 인코딩을 호출하세요.
-        raise ServiceError('NOT_IMPLEMENTED', 'UNIMPLEMENTED_D31-A04-01')
+        vector = self.embedder.encode(query, meter)
         # END D31-A04-01
         start=perf_counter()
         rows=[]
         # ID 지정 시 다른 보고서로 대체하지 않는다. 지정하지 않았다면 일반 의미 검색.
         for rid in ids or [None]:
             # BEGIN D31-A04-02
-            # TODO D31-A04-02: Repository 후보 조회 결과를 rows에 추가하세요.
-            raise ServiceError('NOT_IMPLEMENTED', 'UNIMPLEMENTED_D31-A04-02')
+            rows.extend(self.repo.candidates(vector, category_code, top_k, rid))
             # END D31-A04-02
         meter.record('pgvector_retrieval',start)
         # BEGIN D31-A04-03
-        # TODO D31-A04-03: 거리 오름차순·ID 동점 기준으로 최대 top_k개를 정렬하고 Document로 반환하세요.
-        raise ServiceError('NOT_IMPLEMENTED', 'UNIMPLEMENTED_D31-A04-03')
+        rows.sort(key=lambda row: (float(row["distance"]), int(row["report_id"])))
+        return [to_document(row) for row in rows[:top_k]]
         # END D31-A04-03
