@@ -6,7 +6,7 @@ router = APIRouter(prefix='/api/v1')
 
 # BEGIN D31-A02-03
 # TODO D31-A02-03: RAG 응답 모델을 route의 response_model에 연결하세요.
-@router.post('/rag/ask', response_model=None)  # UNIMPLEMENTED_D31-A02-03
+@router.post('/rag/ask', response_model=RagAskResponse)
 # END D31-A02-03
 def ask(body: RagAskRequest, request: Request):
     # Schema 검증을 통과한 뒤 요청 처리 함수가 호출된다.

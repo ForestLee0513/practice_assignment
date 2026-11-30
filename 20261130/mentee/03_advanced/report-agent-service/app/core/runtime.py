@@ -17,13 +17,18 @@ class Runtime:
         self.db = None if repo is not None else Database(self.settings)
         # BEGIN D31-A03-03
         # TODO D31-A03-03: 주입된 repo가 있으면 재사용하고, 없으면 Database로 Repository를 구성하세요.
-        self.repo = Repository(repo) if repo is not None else Repository(self.db)
+        self.repo = repo if repo is not None else Repository(self.db)
         # END D31-A03-03
         self.embedder = embedder if embedder is not None else E5(self.settings)
         self.reranker = reranker if reranker is not None else Reranker(self.settings)
         # BEGIN D31-A03-04
         # TODO D31-A03-04: 주입된 Model Factory를 우선 사용하고, 없으면 기본 Factory 함수를 준비하세요.
-        self.model_factory = make_model(model_factory) if model_factory is not None else make_model(self.settings)
+        self.model_factory = (
+            model_factory
+            if model_factory is not None
+            else lambda: make_model(self.settings)
+        )
+        
         # END D31-A03-04
         # 기존 RAG 기능을 조립하고 신규 Service에 전달한다.
         self.pipeline = RagPipeline(
