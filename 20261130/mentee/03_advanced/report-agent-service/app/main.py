@@ -37,7 +37,7 @@ def create_app(runtime_factory=None):
     async def invalid(request,exc):
         # BEGIN D31-A02-04
         # TODO D31-A02-04: 요청 검증 오류를 지정한 HTTP 상태 및 공통 Error Envelope로 반환하세요.
-        raise ServiceError('NOT_IMPLEMENTED', 'UNIMPLEMENTED_D31-A02-04')
+        return JSONResponse(status_code=422,content=ServiceError('VALIDATION_ERROR').envelope())
         # END D31-A02-04
     @app.exception_handler(NotImplementedError)
     async def todo(request,exc):
