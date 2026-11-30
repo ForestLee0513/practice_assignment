@@ -130,7 +130,36 @@ def live(lab, args):
     from app.schemas.agent import AskResponse
     base_url=f'http://127.0.0.1:{args.port}'
     checks={}
-    with httpx.Client(base_url=base_url,timeout=args.http_timeout,trust_env=False) as client:
+
+    def log_request(request):
+        # 요청 본문·인증 헤더를 출력하지 않고 접속 대상과 경로만 확인합니다.
+        print(
+            "[HTTP 요청]",
+            request.method,
+            f"{request.url.host}:{request.url.port}{request.url.path}",
+            flush=True,
+        )
+
+    def log_response(response):
+        # 이 시점은 응답 헤더를 받은 시점입니다.
+        # 본문까지 모두 수신했다는 뜻은 아닙니다.
+        print(
+            "[HTTP 응답 헤더]",
+            response.status_code,
+            response.request.method,
+            response.request.url.path,
+            flush=True,
+        )
+
+    with httpx.Client(
+        base_url=base_url,
+        timeout=args.http_timeout,
+        trust_env=False,
+        event_hooks={
+            "request": [log_request],
+            "response": [log_response],
+        },
+    ) as client:
         spec=client.get('/openapi.json');require(spec.status_code==200 and spec.json().get('info',{}).get('title')=='Day31 Report Agent Service','wrong_server')
         h=client.get('/health');require(h.status_code==200 and h.json().get('database')=='report_agent_lab' and h.json().get('gpu')=='cuda:0','server_health')
         def post(path,question):
