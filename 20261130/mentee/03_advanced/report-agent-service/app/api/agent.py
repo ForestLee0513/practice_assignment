@@ -21,7 +21,7 @@ def ask(body: AskRequest, request: Request):
     try:
         # BEGIN D31-A07-04
         # TODO D31-A07-04: 현재 Runtime의 Agent에 요청 ID, 요청 Body, Meter를 전달하세요.
-        raise ServiceError('NOT_IMPLEMENTED', 'UNIMPLEMENTED_D31-A07-04')
+        result = runtime.agent.ask(request_id, body, meter)
         # END D31-A07-04
     except ServiceError as exc:
         logger.warning('agent request=%s error=%s metrics=%s', request_id, exc.code, meter.summary())
