@@ -16,7 +16,8 @@ def explicit_ids(query):
             raise ServiceError('VALIDATION_ERROR', 'invalid_report_id') from None
         # BEGIN D31-A04-04
         # TODO D31-A04-04: report_id가 양의 PostgreSQL bigint 범위를 벗어나면 VALIDATION_ERROR를 발생시키세요.
-        raise ServiceError('NOT_IMPLEMENTED', 'UNIMPLEMENTED_D31-A04-04')
+        if report_id < 1 or report_id > 9223372036854775807:
+            raise ServiceError('VALIDATION_ERROR', 'wrong_report_id_range') from None
         # END D31-A04-04
         ids.add(report_id)
     return ids
