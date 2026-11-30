@@ -27,7 +27,7 @@ class RagService:
             raise ServiceError('VALIDATION_ERROR')
         # BEGIN D31-A07-01
         # TODO D31-A07-01: 공통 업무 함수에서 Pipeline을 호출하고 반환값을 raw에 저장하세요.
-        raise ServiceError('NOT_IMPLEMENTED', 'UNIMPLEMENTED_D31-A07-01')
+        raw = self.pipeline.run(question, query, category_code, k, meter)
         # END D31-A07-01
         try:
             result = RagResult.model_validate(raw)
@@ -58,7 +58,7 @@ class RagService:
         try:
             # BEGIN D31-A07-02
             # TODO D31-A07-02: 현재 요청 질문·Category와 설정된 context_k, 요청 전용 Meter로 run을 실행하세요.
-            raise ServiceError('NOT_IMPLEMENTED', 'UNIMPLEMENTED_D31-A07-02')
+            result = self.run(body.question, body.question, body.category_code, self.settings.context_k, meter)
             # END D31-A07-02
         except ServiceError as exc:
             logger.warning('rag request=%s error=%s metrics=%s',
@@ -66,7 +66,7 @@ class RagService:
             raise
         # BEGIN D31-A07-05
         # TODO D31-A07-05: 내부 found/not_found를 외부 completed/insufficient_evidence로 매핑하세요.
-        raise ServiceError('NOT_IMPLEMENTED', 'UNIMPLEMENTED_D31-A07-05')
+        status = "completed" if result.status == "found" else "insufficient_evidence"
         # END D31-A07-05
         metrics = meter.summary()
         # 원문, 비밀, Query가 아닌 안전한 실행 수치만 기록한다.
