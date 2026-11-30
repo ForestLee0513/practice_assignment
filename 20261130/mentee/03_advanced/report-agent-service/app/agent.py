@@ -30,7 +30,10 @@ class AgentService:
         explicit_ids(question)  # 사용자 요청 ID 범위 오류는 모델 호출 전에 거절
         # BEGIN D31-A07-06
         # TODO D31-A07-06: 두 Tool Factory에 동일한 요청 정보와 Meter를 전달하고 Tool 목록을 만드세요.
-        raise ServiceError('NOT_IMPLEMENTED', 'UNIMPLEMENTED_D31-A07-06')
+        tools = [
+            make_rag_tool(self.rag_service, self.settings, question, category, meter),
+            make_db_tool(self.repo, question, meter)
+        ]
         # END D31-A07-06
         @wrap_model_call
         def measure_model(request,handler):
