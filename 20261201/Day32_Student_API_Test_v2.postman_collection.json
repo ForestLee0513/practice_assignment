@@ -1,0 +1,895 @@
+{
+  "info": {
+    "_postman_id": "363493f6-b772-4efd-987e-b88c98ab7084",
+    "name": "Day32 수강생 실습 - 정상 API 테스트 (수정본)",
+    "description": "20261201(2).zip / Day32 전용. 정상 업무 요청 10개와 선택 근거 부족 요청 2개. 의도적인 422 입력 오류 요청은 제거했습니다.\n1. 이전 Collection은 삭제하거나 이름을 변경한 후 이 JSON 하나만 Import하세요.\n2. report-agent-service 루트에서 python -m app.main 실행 (baseline_day31 아님).\n3. 00-A → 00-B → R01 → T01~T07 순서로 필요한 요청만 Send. URL 및 Body에 변수가 없습니다. 별도 Environment, Variables, allow_paid_llm 설정도 필요 없습니다.\n4. 기본 URL은 http://127.0.0.1:8000, 보고서 63번, 제목 검색어 RAG. 실제 DB에 맞춰 Body에서 수정하세요. ID는 양의 정수, category_code는 null 또는 허용된 유형입니다. k/report_id 필드를 추가하지 마세요.\n5. POST 요청은 실제 모델 호출로 비용이 발생할 수 있으므로 Collection Runner로 전체를 일괄 실행하지 마세요. API 키와 DB 비밀번호는 서버 .env에만 둡니다.\n6. 99 폴더는 선택 항목입니다. 999999가 실제 존재하지 않는지 확인한 뒤 실행하세요. 기대 HTTP 200 / insufficient_evidence.\n7. Test Results는 요청과 응답 계약, Tool 실행 기록, 출처를 검사합니다. 실제 DB 데이터, 답변의 정확성은 별도 대조가 필요합니다. HTTP 200이어도 업무 상태가 기대와 다를 수 있으며, DB/GPU/LLM/TODO 미완성 때문에 실패할 수 있습니다.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00. 서버 확인 (먼저 실행 · 무료)",
+      "item": [
+        {
+          "name": "00-A | OpenAPI - Day32 확인",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://127.0.0.1:8000/openapi.json",
+            "description": "Day32 서버인지 확인합니다. 모델 호출 없음."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 검사만 수행합니다. 요청을 변경하거나 추가 API를 호출하지 않습니다.",
+                  "function check(name, fn) { pm.test(name, function () { if (!fn()) throw new Error(name); }); }",
+                  "function obj(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }",
+                  "function nonempty(v) { return typeof v === 'string' && v.trim().length > 0; }",
+                  "function pos(v) { return Number.isSafeInteger(v) && v > 0; }",
+                  "function sameSet(a,b) { return a.length === b.length && new Set(a).size === a.length && a.every(x => b.includes(x)); }",
+                  "const cats = ['DAILY_WORK','DATA_PROCESSING','EXPERIMENT','MEETING','PROMPT','RESEARCH_PLAN'];",
+                  "let r = null;",
+                  "try { r = pm.response.json(); } catch (_) {}",
+                  "check('HTTP 200 - 요청 처리 성공', () => pm.response.code === 200);",
+                  "if (pm.response.code === 200) {",
+                  "    check('JSON 응답 확인', () => obj(r));",
+                  "    if (obj(r)) {",
+                  "check('Day32 서버와 API 경로 확인',()=>r.info && r.info.title==='Day32 Report Agent Service' && r.paths && r.paths['/health'] && r.paths['/health'].get && r.paths['/api/v1/rag/ask'] && r.paths['/api/v1/rag/ask'].post && r.paths['/api/v1/agent/ask'] && r.paths['/api/v1/agent/ask'].post);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "00-B | Health Check",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://127.0.0.1:8000/health",
+            "description": "DB, CUDA 및 모델 설정 확인. 실제 LLM 추론은 하지 않습니다."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 검사만 수행합니다. 요청을 변경하거나 추가 API를 호출하지 않습니다.",
+                  "function check(name, fn) { pm.test(name, function () { if (!fn()) throw new Error(name); }); }",
+                  "function obj(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }",
+                  "function nonempty(v) { return typeof v === 'string' && v.trim().length > 0; }",
+                  "function pos(v) { return Number.isSafeInteger(v) && v > 0; }",
+                  "function sameSet(a,b) { return a.length === b.length && new Set(a).size === a.length && a.every(x => b.includes(x)); }",
+                  "const cats = ['DAILY_WORK','DATA_PROCESSING','EXPERIMENT','MEETING','PROMPT','RESEARCH_PLAN'];",
+                  "let r = null;",
+                  "try { r = pm.response.json(); } catch (_) {}",
+                  "check('HTTP 200 - 요청 처리 성공', () => pm.response.code === 200);",
+                  "if (pm.response.code === 200) {",
+                  "    check('JSON 응답 확인', () => obj(r));",
+                  "    if (obj(r)) {",
+                  "check('PostgreSQL 및 pgvector 준비',()=>r.db==='ready' && r.database==='report_agent_lab' && nonempty(r.pgvector) && pos(r.eligible_vectors));",
+                  "check('보고서 6개 유형 확인',()=>Array.isArray(r.categories) && sameSet(r.categories,cats));",
+                  "check('CUDA 및 모델 설정 확인',()=>r.gpu==='cuda:0' && nonempty(r.embedding_model) && nonempty(r.reranker_model) && r.llm==='configured' && r.llm_live_verified===false);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "01. Direct RAG 정상 요청",
+      "item": [
+        {
+          "name": "R01 | 보고서 63번 핵심 내용",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://127.0.0.1:8000/api/v1/rag/ask",
+            "description": "실제 모델 API 호출로 비용이 발생할 수 있습니다. 필요한 요청만 Send 하세요. 보고서 63번이 검색 적격일 때 HTTP 200 / completed. 사용자가 성공한 요청 Body와 동일합니다. 다른 ID를 쓰려면 Body만 수정하세요.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"question\": \"보고서 63번의 핵심 내용을 알려줘.\",\n    \"category_code\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 검사만 수행합니다. 요청을 변경하거나 추가 API를 호출하지 않습니다.",
+                  "function check(name, fn) { pm.test(name, function () { if (!fn()) throw new Error(name); }); }",
+                  "function obj(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }",
+                  "function nonempty(v) { return typeof v === 'string' && v.trim().length > 0; }",
+                  "function pos(v) { return Number.isSafeInteger(v) && v > 0; }",
+                  "function sameSet(a,b) { return a.length === b.length && new Set(a).size === a.length && a.every(x => b.includes(x)); }",
+                  "const cats = ['DAILY_WORK','DATA_PROCESSING','EXPERIMENT','MEETING','PROMPT','RESEARCH_PLAN'];",
+                  "let r = null;",
+                  "try { r = pm.response.json(); } catch (_) {}",
+                  "check('HTTP 200 - 요청 처리 성공', () => pm.response.code === 200);",
+                  "if (pm.response.code === 200) {",
+                  "    check('JSON 응답 확인', () => obj(r));",
+                  "    if (obj(r)) {",
+                  "const requestBody = JSON.parse(pm.request.body.raw);",
+                  "const question = requestBody.question;",
+                  "const cat = requestBody.category_code == null ? null : requestBody.category_code;",
+                  "const titleMatch = question.match(/제목에\\s*(?:\"([^\"\\n]+)\"|([A-Za-z0-9_%.-]+))\\s*(?:이|가)?\\s*(?:들어간|포함된)/);",
+                  "const keyword = titleMatch ? (titleMatch[1] || titleMatch[2]).trim() : null;",
+                  "const idMatch = question.replace(/제목에\\s*(?:\"([^\"\\n]+)\"|([A-Za-z0-9_%.-]+))\\s*(?:이|가)?\\s*(?:들어간|포함된)/, ' ').match(/(?:보고서\\s*(?:번호\\s*)?#?\\s*|RPT-|report\\s*(?:id\\s*)?#?\\s*)([0-9]+)/i);",
+                  "const rid = idMatch ? Number(idMatch[1]) : null;",
+                  "const contract = nonempty(r.request_id) && nonempty(r.answer) && Array.isArray(r.sources) && Number.isFinite(r.latency_ms) && r.latency_ms >= 0;",
+                  "check('공통 응답 계약 - request_id, answer, sources, latency_ms', () => contract);",
+                  "if (contract) {",
+                  "    check('출처 ID와 본문 인용 일치', () => r.sources.every(s => obj(s) && pos(s.report_id) && s.source_id === 'RPT-'+s.report_id && typeof s.title === 'string' && cats.includes(s.category_code) && pos(s.revision) && (cat === null || s.category_code === cat)) && sameSet(r.sources.map(s => s.source_id), [...new Set(r.answer.match(/RPT-\\d+/g) || [])]));",
+                  "check('업무 상태 - completed', () => r.status === 'completed');",
+                  "check('요청한 보고서의 출처',()=>rid!==null && r.sources.length===1 && r.sources[0].report_id===rid);",
+                  "}",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02. Agent 단일 Tool (T01~T05)",
+      "item": [
+        {
+          "name": "T01 | 보고서 핵심 내용 (RAG)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://127.0.0.1:8000/api/v1/agent/ask",
+            "description": "실제 모델 API 호출로 비용이 발생할 수 있습니다. 필요한 요청만 Send 하세요. 필수 Tool: rag_search. 정상 HTTP 200, 기대 업무 상태 completed. 보고서 63번이 없으면 Body의 번호를 본인 DB의 실제 보고서 ID로 바꿔 주세요.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"question\": \"보고서 63번의 핵심 내용을 알려줘.\",\n    \"category_code\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 검사만 수행합니다. 요청을 변경하거나 추가 API를 호출하지 않습니다.",
+                  "function check(name, fn) { pm.test(name, function () { if (!fn()) throw new Error(name); }); }",
+                  "function obj(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }",
+                  "function nonempty(v) { return typeof v === 'string' && v.trim().length > 0; }",
+                  "function pos(v) { return Number.isSafeInteger(v) && v > 0; }",
+                  "function sameSet(a,b) { return a.length === b.length && new Set(a).size === a.length && a.every(x => b.includes(x)); }",
+                  "const cats = ['DAILY_WORK','DATA_PROCESSING','EXPERIMENT','MEETING','PROMPT','RESEARCH_PLAN'];",
+                  "let r = null;",
+                  "try { r = pm.response.json(); } catch (_) {}",
+                  "check('HTTP 200 - 요청 처리 성공', () => pm.response.code === 200);",
+                  "if (pm.response.code === 200) {",
+                  "    check('JSON 응답 확인', () => obj(r));",
+                  "    if (obj(r)) {",
+                  "const requestBody = JSON.parse(pm.request.body.raw);",
+                  "const question = requestBody.question;",
+                  "const cat = requestBody.category_code == null ? null : requestBody.category_code;",
+                  "const titleMatch = question.match(/제목에\\s*(?:\"([^\"\\n]+)\"|([A-Za-z0-9_%.-]+))\\s*(?:이|가)?\\s*(?:들어간|포함된)/);",
+                  "const keyword = titleMatch ? (titleMatch[1] || titleMatch[2]).trim() : null;",
+                  "const idMatch = question.replace(/제목에\\s*(?:\"([^\"\\n]+)\"|([A-Za-z0-9_%.-]+))\\s*(?:이|가)?\\s*(?:들어간|포함된)/, ' ').match(/(?:보고서\\s*(?:번호\\s*)?#?\\s*|RPT-|report\\s*(?:id\\s*)?#?\\s*)([0-9]+)/i);",
+                  "const rid = idMatch ? Number(idMatch[1]) : null;",
+                  "const contract = nonempty(r.request_id) && nonempty(r.answer) && Array.isArray(r.sources) && Number.isFinite(r.latency_ms) && r.latency_ms >= 0;",
+                  "check('공통 응답 계약 - request_id, answer, sources, latency_ms', () => contract);",
+                  "if (contract) {",
+                  "    check('출처 ID와 본문 인용 일치', () => r.sources.every(s => obj(s) && pos(s.report_id) && s.source_id === 'RPT-'+s.report_id && typeof s.title === 'string' && cats.includes(s.category_code) && pos(s.revision) && (cat === null || s.category_code === cat)) && sameSet(r.sources.map(s => s.source_id), [...new Set(r.answer.match(/RPT-\\d+/g) || [])]));",
+                  "check('업무 상태 - completed', () => r.status === 'completed');",
+                  "check('요청한 보고서의 출처',()=>rid!==null && r.sources.length===1 && r.sources[0].report_id===rid);",
+                  "const required = [\"rag_search\"];",
+                  "const expectedToolStatus = \"found\";",
+                  "const shape = Array.isArray(r.tool_trace) && Array.isArray(r.tool_results) && obj(r.validation);",
+                  "check('Agent 응답 계약 - tool_trace, tool_results, validation', () => shape);",
+                  "if (shape) {",
+                  "    const trace = r.tool_trace;",
+                  "    const results = r.tool_results;",
+                  "    check('서버의 필수 Tool 및 출처 검증', () => r.validation.required_tools_observed === true && r.validation.citations_match_context === true);",
+                  "    check('요청에 필요한 Tool 실행', () => required.every(n => trace.some(t => t.tool === n && t.status === expectedToolStatus)) && trace.every(t => required.includes(t.tool) && ['found','not_found','error'].includes(t.status) && nonempty(t.tool_call_id)));",
+                  "    check('Tool 실행 기록과 SQL 결과 연결', () => new Set(trace.map(t => t.tool_call_id)).size === trace.length && sameSet(results.map(x => x.tool_call_id), trace.filter(t => t.tool !== 'rag_search').map(t => t.tool_call_id)) && results.every(x => obj(x.data) && trace.some(t => t.tool === x.tool && t.tool_call_id === x.tool_call_id && t.status === x.data.status)));",
+                  "    const byTool = n => results.filter(x => x.tool === n).map(x => x.data);",
+                  "}",
+                  "}",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "T02 | 인덱싱 상태 조회",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://127.0.0.1:8000/api/v1/agent/ask",
+            "description": "실제 모델 API 호출로 비용이 발생할 수 있습니다. 필요한 요청만 Send 하세요. 필수 Tool: lookup_status. 정상 HTTP 200, 기대 업무 상태 completed. 보고서 63번이 없으면 Body의 번호를 본인 DB의 실제 보고서 ID로 바꿔 주세요.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"question\": \"보고서 63번의 현재 인덱싱 상태를 알려줘.\",\n    \"category_code\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 검사만 수행합니다. 요청을 변경하거나 추가 API를 호출하지 않습니다.",
+                  "function check(name, fn) { pm.test(name, function () { if (!fn()) throw new Error(name); }); }",
+                  "function obj(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }",
+                  "function nonempty(v) { return typeof v === 'string' && v.trim().length > 0; }",
+                  "function pos(v) { return Number.isSafeInteger(v) && v > 0; }",
+                  "function sameSet(a,b) { return a.length === b.length && new Set(a).size === a.length && a.every(x => b.includes(x)); }",
+                  "const cats = ['DAILY_WORK','DATA_PROCESSING','EXPERIMENT','MEETING','PROMPT','RESEARCH_PLAN'];",
+                  "let r = null;",
+                  "try { r = pm.response.json(); } catch (_) {}",
+                  "check('HTTP 200 - 요청 처리 성공', () => pm.response.code === 200);",
+                  "if (pm.response.code === 200) {",
+                  "    check('JSON 응답 확인', () => obj(r));",
+                  "    if (obj(r)) {",
+                  "const requestBody = JSON.parse(pm.request.body.raw);",
+                  "const question = requestBody.question;",
+                  "const cat = requestBody.category_code == null ? null : requestBody.category_code;",
+                  "const titleMatch = question.match(/제목에\\s*(?:\"([^\"\\n]+)\"|([A-Za-z0-9_%.-]+))\\s*(?:이|가)?\\s*(?:들어간|포함된)/);",
+                  "const keyword = titleMatch ? (titleMatch[1] || titleMatch[2]).trim() : null;",
+                  "const idMatch = question.replace(/제목에\\s*(?:\"([^\"\\n]+)\"|([A-Za-z0-9_%.-]+))\\s*(?:이|가)?\\s*(?:들어간|포함된)/, ' ').match(/(?:보고서\\s*(?:번호\\s*)?#?\\s*|RPT-|report\\s*(?:id\\s*)?#?\\s*)([0-9]+)/i);",
+                  "const rid = idMatch ? Number(idMatch[1]) : null;",
+                  "const contract = nonempty(r.request_id) && nonempty(r.answer) && Array.isArray(r.sources) && Number.isFinite(r.latency_ms) && r.latency_ms >= 0;",
+                  "check('공통 응답 계약 - request_id, answer, sources, latency_ms', () => contract);",
+                  "if (contract) {",
+                  "    check('출처 ID와 본문 인용 일치', () => r.sources.every(s => obj(s) && pos(s.report_id) && s.source_id === 'RPT-'+s.report_id && typeof s.title === 'string' && cats.includes(s.category_code) && pos(s.revision) && (cat === null || s.category_code === cat)) && sameSet(r.sources.map(s => s.source_id), [...new Set(r.answer.match(/RPT-\\d+/g) || [])]));",
+                  "check('업무 상태 - completed', () => r.status === 'completed');",
+                  "check('SQL 조회는 RAG 출처가 없어도 정상',()=>r.sources.length===0);",
+                  "const required = [\"lookup_status\"];",
+                  "const expectedToolStatus = \"found\";",
+                  "const shape = Array.isArray(r.tool_trace) && Array.isArray(r.tool_results) && obj(r.validation);",
+                  "check('Agent 응답 계약 - tool_trace, tool_results, validation', () => shape);",
+                  "if (shape) {",
+                  "    const trace = r.tool_trace;",
+                  "    const results = r.tool_results;",
+                  "    check('서버의 필수 Tool 및 출처 검증', () => r.validation.required_tools_observed === true && r.validation.citations_match_context === true);",
+                  "    check('요청에 필요한 Tool 실행', () => required.every(n => trace.some(t => t.tool === n && t.status === expectedToolStatus)) && trace.every(t => required.includes(t.tool) && ['found','not_found','error'].includes(t.status) && nonempty(t.tool_call_id)));",
+                  "    check('Tool 실행 기록과 SQL 결과 연결', () => new Set(trace.map(t => t.tool_call_id)).size === trace.length && sameSet(results.map(x => x.tool_call_id), trace.filter(t => t.tool !== 'rag_search').map(t => t.tool_call_id)) && results.every(x => obj(x.data) && trace.some(t => t.tool === x.tool && t.tool_call_id === x.tool_call_id && t.status === x.data.status)));",
+                  "    const byTool = n => results.filter(x => x.tool === n).map(x => x.data);",
+                  "check('상태 조회: 대상 ID, index_status, revision, embedding_fresh', () => {const a=byTool('lookup_status'); return a.length>0 && a.every(d => d.report_id===rid && d.status==='found' && cats.includes(d.category_code) && (cat===null || d.category_code===cat) && ['pending','ready','failed'].includes(d.index_status) && pos(d.revision) && typeof d.embedding_fresh==='boolean');});",
+                  "}",
+                  "}",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "T03 | 제목 검색",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://127.0.0.1:8000/api/v1/agent/ask",
+            "description": "실제 모델 API 호출로 비용이 발생할 수 있습니다. 필요한 요청만 Send 하세요. 필수 Tool: search_by_title. 정상 HTTP 200, 기대 업무 상태 completed. 제목에 RAG가 포함된 실제 보고서가 필요합니다. 없으면 Body의 검색어를 바꿔 주세요. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"question\": \"제목에 \\\"RAG\\\"가 들어간 보고서를 찾아줘.\",\n    \"category_code\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 검사만 수행합니다. 요청을 변경하거나 추가 API를 호출하지 않습니다.",
+                  "function check(name, fn) { pm.test(name, function () { if (!fn()) throw new Error(name); }); }",
+                  "function obj(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }",
+                  "function nonempty(v) { return typeof v === 'string' && v.trim().length > 0; }",
+                  "function pos(v) { return Number.isSafeInteger(v) && v > 0; }",
+                  "function sameSet(a,b) { return a.length === b.length && new Set(a).size === a.length && a.every(x => b.includes(x)); }",
+                  "const cats = ['DAILY_WORK','DATA_PROCESSING','EXPERIMENT','MEETING','PROMPT','RESEARCH_PLAN'];",
+                  "let r = null;",
+                  "try { r = pm.response.json(); } catch (_) {}",
+                  "check('HTTP 200 - 요청 처리 성공', () => pm.response.code === 200);",
+                  "if (pm.response.code === 200) {",
+                  "    check('JSON 응답 확인', () => obj(r));",
+                  "    if (obj(r)) {",
+                  "const requestBody = JSON.parse(pm.request.body.raw);",
+                  "const question = requestBody.question;",
+                  "const cat = requestBody.category_code == null ? null : requestBody.category_code;",
+                  "const titleMatch = question.match(/제목에\\s*(?:\"([^\"\\n]+)\"|([A-Za-z0-9_%.-]+))\\s*(?:이|가)?\\s*(?:들어간|포함된)/);",
+                  "const keyword = titleMatch ? (titleMatch[1] || titleMatch[2]).trim() : null;",
+                  "const idMatch = question.replace(/제목에\\s*(?:\"([^\"\\n]+)\"|([A-Za-z0-9_%.-]+))\\s*(?:이|가)?\\s*(?:들어간|포함된)/, ' ').match(/(?:보고서\\s*(?:번호\\s*)?#?\\s*|RPT-|report\\s*(?:id\\s*)?#?\\s*)([0-9]+)/i);",
+                  "const rid = idMatch ? Number(idMatch[1]) : null;",
+                  "const contract = nonempty(r.request_id) && nonempty(r.answer) && Array.isArray(r.sources) && Number.isFinite(r.latency_ms) && r.latency_ms >= 0;",
+                  "check('공통 응답 계약 - request_id, answer, sources, latency_ms', () => contract);",
+                  "if (contract) {",
+                  "    check('출처 ID와 본문 인용 일치', () => r.sources.every(s => obj(s) && pos(s.report_id) && s.source_id === 'RPT-'+s.report_id && typeof s.title === 'string' && cats.includes(s.category_code) && pos(s.revision) && (cat === null || s.category_code === cat)) && sameSet(r.sources.map(s => s.source_id), [...new Set(r.answer.match(/RPT-\\d+/g) || [])]));",
+                  "check('업무 상태 - completed', () => r.status === 'completed');",
+                  "check('SQL 조회는 RAG 출처가 없어도 정상',()=>r.sources.length===0);",
+                  "const required = [\"search_by_title\"];",
+                  "const expectedToolStatus = \"found\";",
+                  "const shape = Array.isArray(r.tool_trace) && Array.isArray(r.tool_results) && obj(r.validation);",
+                  "check('Agent 응답 계약 - tool_trace, tool_results, validation', () => shape);",
+                  "if (shape) {",
+                  "    const trace = r.tool_trace;",
+                  "    const results = r.tool_results;",
+                  "    check('서버의 필수 Tool 및 출처 검증', () => r.validation.required_tools_observed === true && r.validation.citations_match_context === true);",
+                  "    check('요청에 필요한 Tool 실행', () => required.every(n => trace.some(t => t.tool === n && t.status === expectedToolStatus)) && trace.every(t => required.includes(t.tool) && ['found','not_found','error'].includes(t.status) && nonempty(t.tool_call_id)));",
+                  "    check('Tool 실행 기록과 SQL 결과 연결', () => new Set(trace.map(t => t.tool_call_id)).size === trace.length && sameSet(results.map(x => x.tool_call_id), trace.filter(t => t.tool !== 'rag_search').map(t => t.tool_call_id)) && results.every(x => obj(x.data) && trace.some(t => t.tool === x.tool && t.tool_call_id === x.tool_call_id && t.status === x.data.status)));",
+                  "    const byTool = n => results.filter(x => x.tool === n).map(x => x.data);",
+                  "check('제목 검색: 검색어, ID 오름차순, 최대 5건', () => {const a=byTool('search_by_title');return a.length>0 && a.every(d=>d.status==='found' && d.keyword===keyword && Array.isArray(d.rows) && d.rows.length>=1 && d.rows.length<=5 && d.rows.every((v,i)=>pos(v.report_id) && typeof v.title==='string' && cats.includes(v.category_code) && (cat===null||v.category_code===cat) && (!i||v.report_id>d.rows[i-1].report_id)));});",
+                  "}",
+                  "}",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "T04 | 보고서 상세 조회",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://127.0.0.1:8000/api/v1/agent/ask",
+            "description": "실제 모델 API 호출로 비용이 발생할 수 있습니다. 필요한 요청만 Send 하세요. 필수 Tool: get_report_detail. 정상 HTTP 200, 기대 업무 상태 completed. 보고서 63번이 없으면 Body의 번호를 본인 DB의 실제 보고서 ID로 바꿔 주세요.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"question\": \"보고서 63번의 상세 정보를 알려줘.\",\n    \"category_code\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 검사만 수행합니다. 요청을 변경하거나 추가 API를 호출하지 않습니다.",
+                  "function check(name, fn) { pm.test(name, function () { if (!fn()) throw new Error(name); }); }",
+                  "function obj(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }",
+                  "function nonempty(v) { return typeof v === 'string' && v.trim().length > 0; }",
+                  "function pos(v) { return Number.isSafeInteger(v) && v > 0; }",
+                  "function sameSet(a,b) { return a.length === b.length && new Set(a).size === a.length && a.every(x => b.includes(x)); }",
+                  "const cats = ['DAILY_WORK','DATA_PROCESSING','EXPERIMENT','MEETING','PROMPT','RESEARCH_PLAN'];",
+                  "let r = null;",
+                  "try { r = pm.response.json(); } catch (_) {}",
+                  "check('HTTP 200 - 요청 처리 성공', () => pm.response.code === 200);",
+                  "if (pm.response.code === 200) {",
+                  "    check('JSON 응답 확인', () => obj(r));",
+                  "    if (obj(r)) {",
+                  "const requestBody = JSON.parse(pm.request.body.raw);",
+                  "const question = requestBody.question;",
+                  "const cat = requestBody.category_code == null ? null : requestBody.category_code;",
+                  "const titleMatch = question.match(/제목에\\s*(?:\"([^\"\\n]+)\"|([A-Za-z0-9_%.-]+))\\s*(?:이|가)?\\s*(?:들어간|포함된)/);",
+                  "const keyword = titleMatch ? (titleMatch[1] || titleMatch[2]).trim() : null;",
+                  "const idMatch = question.replace(/제목에\\s*(?:\"([^\"\\n]+)\"|([A-Za-z0-9_%.-]+))\\s*(?:이|가)?\\s*(?:들어간|포함된)/, ' ').match(/(?:보고서\\s*(?:번호\\s*)?#?\\s*|RPT-|report\\s*(?:id\\s*)?#?\\s*)([0-9]+)/i);",
+                  "const rid = idMatch ? Number(idMatch[1]) : null;",
+                  "const contract = nonempty(r.request_id) && nonempty(r.answer) && Array.isArray(r.sources) && Number.isFinite(r.latency_ms) && r.latency_ms >= 0;",
+                  "check('공통 응답 계약 - request_id, answer, sources, latency_ms', () => contract);",
+                  "if (contract) {",
+                  "    check('출처 ID와 본문 인용 일치', () => r.sources.every(s => obj(s) && pos(s.report_id) && s.source_id === 'RPT-'+s.report_id && typeof s.title === 'string' && cats.includes(s.category_code) && pos(s.revision) && (cat === null || s.category_code === cat)) && sameSet(r.sources.map(s => s.source_id), [...new Set(r.answer.match(/RPT-\\d+/g) || [])]));",
+                  "check('업무 상태 - completed', () => r.status === 'completed');",
+                  "check('SQL 조회는 RAG 출처가 없어도 정상',()=>r.sources.length===0);",
+                  "const required = [\"get_report_detail\"];",
+                  "const expectedToolStatus = \"found\";",
+                  "const shape = Array.isArray(r.tool_trace) && Array.isArray(r.tool_results) && obj(r.validation);",
+                  "check('Agent 응답 계약 - tool_trace, tool_results, validation', () => shape);",
+                  "if (shape) {",
+                  "    const trace = r.tool_trace;",
+                  "    const results = r.tool_results;",
+                  "    check('서버의 필수 Tool 및 출처 검증', () => r.validation.required_tools_observed === true && r.validation.citations_match_context === true);",
+                  "    check('요청에 필요한 Tool 실행', () => required.every(n => trace.some(t => t.tool === n && t.status === expectedToolStatus)) && trace.every(t => required.includes(t.tool) && ['found','not_found','error'].includes(t.status) && nonempty(t.tool_call_id)));",
+                  "    check('Tool 실행 기록과 SQL 결과 연결', () => new Set(trace.map(t => t.tool_call_id)).size === trace.length && sameSet(results.map(x => x.tool_call_id), trace.filter(t => t.tool !== 'rag_search').map(t => t.tool_call_id)) && results.every(x => obj(x.data) && trace.some(t => t.tool === x.tool && t.tool_call_id === x.tool_call_id && t.status === x.data.status)));",
+                  "    const byTool = n => results.filter(x => x.tool === n).map(x => x.data);",
+                  "check('상세 조회: ID 일치, 본문 최대 3,000자, truncated', () => {const a=byTool('get_report_detail');return a.length>0 && a.every(d=>d.status==='found' && obj(d.row) && pos(d.report_id) && d.row.report_id===d.report_id && typeof d.row.title==='string' && cats.includes(d.row.category_code) && (cat===null||d.row.category_code===cat) && pos(d.row.revision) && typeof d.row.content_preview==='string' && Array.from(d.row.content_preview).length<=3000 && typeof d.row.truncated==='boolean' && (!d.row.truncated || Array.from(d.row.content_preview).length===3000));});",
+                  "check('요청한 보고서의 상세 ID',()=>byTool('get_report_detail').every(d=>d.report_id===rid));",
+                  "}",
+                  "}",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "T05 | 유형별 등록 건수",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://127.0.0.1:8000/api/v1/agent/ask",
+            "description": "실제 모델 API 호출로 비용이 발생할 수 있습니다. 필요한 요청만 Send 하세요. 필수 Tool: count_reports_by_category. 정상 HTTP 200, 기대 업무 상태 completed. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"question\": \"보고서 유형별 등록 건수를 알려줘.\",\n    \"category_code\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 검사만 수행합니다. 요청을 변경하거나 추가 API를 호출하지 않습니다.",
+                  "function check(name, fn) { pm.test(name, function () { if (!fn()) throw new Error(name); }); }",
+                  "function obj(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }",
+                  "function nonempty(v) { return typeof v === 'string' && v.trim().length > 0; }",
+                  "function pos(v) { return Number.isSafeInteger(v) && v > 0; }",
+                  "function sameSet(a,b) { return a.length === b.length && new Set(a).size === a.length && a.every(x => b.includes(x)); }",
+                  "const cats = ['DAILY_WORK','DATA_PROCESSING','EXPERIMENT','MEETING','PROMPT','RESEARCH_PLAN'];",
+                  "let r = null;",
+                  "try { r = pm.response.json(); } catch (_) {}",
+                  "check('HTTP 200 - 요청 처리 성공', () => pm.response.code === 200);",
+                  "if (pm.response.code === 200) {",
+                  "    check('JSON 응답 확인', () => obj(r));",
+                  "    if (obj(r)) {",
+                  "const requestBody = JSON.parse(pm.request.body.raw);",
+                  "const question = requestBody.question;",
+                  "const cat = requestBody.category_code == null ? null : requestBody.category_code;",
+                  "const titleMatch = question.match(/제목에\\s*(?:\"([^\"\\n]+)\"|([A-Za-z0-9_%.-]+))\\s*(?:이|가)?\\s*(?:들어간|포함된)/);",
+                  "const keyword = titleMatch ? (titleMatch[1] || titleMatch[2]).trim() : null;",
+                  "const idMatch = question.replace(/제목에\\s*(?:\"([^\"\\n]+)\"|([A-Za-z0-9_%.-]+))\\s*(?:이|가)?\\s*(?:들어간|포함된)/, ' ').match(/(?:보고서\\s*(?:번호\\s*)?#?\\s*|RPT-|report\\s*(?:id\\s*)?#?\\s*)([0-9]+)/i);",
+                  "const rid = idMatch ? Number(idMatch[1]) : null;",
+                  "const contract = nonempty(r.request_id) && nonempty(r.answer) && Array.isArray(r.sources) && Number.isFinite(r.latency_ms) && r.latency_ms >= 0;",
+                  "check('공통 응답 계약 - request_id, answer, sources, latency_ms', () => contract);",
+                  "if (contract) {",
+                  "    check('출처 ID와 본문 인용 일치', () => r.sources.every(s => obj(s) && pos(s.report_id) && s.source_id === 'RPT-'+s.report_id && typeof s.title === 'string' && cats.includes(s.category_code) && pos(s.revision) && (cat === null || s.category_code === cat)) && sameSet(r.sources.map(s => s.source_id), [...new Set(r.answer.match(/RPT-\\d+/g) || [])]));",
+                  "check('업무 상태 - completed', () => r.status === 'completed');",
+                  "check('SQL 조회는 RAG 출처가 없어도 정상',()=>r.sources.length===0);",
+                  "const required = [\"count_reports_by_category\"];",
+                  "const expectedToolStatus = \"found\";",
+                  "const shape = Array.isArray(r.tool_trace) && Array.isArray(r.tool_results) && obj(r.validation);",
+                  "check('Agent 응답 계약 - tool_trace, tool_results, validation', () => shape);",
+                  "if (shape) {",
+                  "    const trace = r.tool_trace;",
+                  "    const results = r.tool_results;",
+                  "    check('서버의 필수 Tool 및 출처 검증', () => r.validation.required_tools_observed === true && r.validation.citations_match_context === true);",
+                  "    check('요청에 필요한 Tool 실행', () => required.every(n => trace.some(t => t.tool === n && t.status === expectedToolStatus)) && trace.every(t => required.includes(t.tool) && ['found','not_found','error'].includes(t.status) && nonempty(t.tool_call_id)));",
+                  "    check('Tool 실행 기록과 SQL 결과 연결', () => new Set(trace.map(t => t.tool_call_id)).size === trace.length && sameSet(results.map(x => x.tool_call_id), trace.filter(t => t.tool !== 'rag_search').map(t => t.tool_call_id)) && results.every(x => obj(x.data) && trace.some(t => t.tool === x.tool && t.tool_call_id === x.tool_call_id && t.status === x.data.status)));",
+                  "    const byTool = n => results.filter(x => x.tool === n).map(x => x.data);",
+                  "check('유형별 집계: 모든 대상 유형과 0건 포함', () => {const a=byTool('count_reports_by_category');return a.length>0 && a.every(d=>d.status==='found' && Array.isArray(d.rows) && sameSet(d.rows.map(x=>x.category_code),cat===null?cats:[cat]) && d.rows.every(x=>Number.isSafeInteger(x.report_count)&&x.report_count>=0));});",
+                  "}",
+                  "}",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03. Agent 복합 Tool (T06~T07)",
+      "item": [
+        {
+          "name": "T06 | 제목 검색 → 첫 보고서 상세 조회",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://127.0.0.1:8000/api/v1/agent/ask",
+            "description": "실제 모델 API 호출로 비용이 발생할 수 있습니다. 필요한 요청만 Send 하세요. 필수 Tool: search_by_title, get_report_detail. 정상 HTTP 200, 기대 업무 상태 completed. 제목에 RAG가 포함된 실제 보고서가 필요합니다. 없으면 Body의 검색어를 바꿔 주세요. ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"question\": \"제목에 \\\"RAG\\\"가 들어간 보고서를 찾아서 첫 번째 보고서의 상세 내용을 알려줘.\",\n    \"category_code\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 검사만 수행합니다. 요청을 변경하거나 추가 API를 호출하지 않습니다.",
+                  "function check(name, fn) { pm.test(name, function () { if (!fn()) throw new Error(name); }); }",
+                  "function obj(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }",
+                  "function nonempty(v) { return typeof v === 'string' && v.trim().length > 0; }",
+                  "function pos(v) { return Number.isSafeInteger(v) && v > 0; }",
+                  "function sameSet(a,b) { return a.length === b.length && new Set(a).size === a.length && a.every(x => b.includes(x)); }",
+                  "const cats = ['DAILY_WORK','DATA_PROCESSING','EXPERIMENT','MEETING','PROMPT','RESEARCH_PLAN'];",
+                  "let r = null;",
+                  "try { r = pm.response.json(); } catch (_) {}",
+                  "check('HTTP 200 - 요청 처리 성공', () => pm.response.code === 200);",
+                  "if (pm.response.code === 200) {",
+                  "    check('JSON 응답 확인', () => obj(r));",
+                  "    if (obj(r)) {",
+                  "const requestBody = JSON.parse(pm.request.body.raw);",
+                  "const question = requestBody.question;",
+                  "const cat = requestBody.category_code == null ? null : requestBody.category_code;",
+                  "const titleMatch = question.match(/제목에\\s*(?:\"([^\"\\n]+)\"|([A-Za-z0-9_%.-]+))\\s*(?:이|가)?\\s*(?:들어간|포함된)/);",
+                  "const keyword = titleMatch ? (titleMatch[1] || titleMatch[2]).trim() : null;",
+                  "const idMatch = question.replace(/제목에\\s*(?:\"([^\"\\n]+)\"|([A-Za-z0-9_%.-]+))\\s*(?:이|가)?\\s*(?:들어간|포함된)/, ' ').match(/(?:보고서\\s*(?:번호\\s*)?#?\\s*|RPT-|report\\s*(?:id\\s*)?#?\\s*)([0-9]+)/i);",
+                  "const rid = idMatch ? Number(idMatch[1]) : null;",
+                  "const contract = nonempty(r.request_id) && nonempty(r.answer) && Array.isArray(r.sources) && Number.isFinite(r.latency_ms) && r.latency_ms >= 0;",
+                  "check('공통 응답 계약 - request_id, answer, sources, latency_ms', () => contract);",
+                  "if (contract) {",
+                  "    check('출처 ID와 본문 인용 일치', () => r.sources.every(s => obj(s) && pos(s.report_id) && s.source_id === 'RPT-'+s.report_id && typeof s.title === 'string' && cats.includes(s.category_code) && pos(s.revision) && (cat === null || s.category_code === cat)) && sameSet(r.sources.map(s => s.source_id), [...new Set(r.answer.match(/RPT-\\d+/g) || [])]));",
+                  "check('업무 상태 - completed', () => r.status === 'completed');",
+                  "check('SQL 조회는 RAG 출처가 없어도 정상',()=>r.sources.length===0);",
+                  "const required = [\"search_by_title\", \"get_report_detail\"];",
+                  "const expectedToolStatus = \"found\";",
+                  "const shape = Array.isArray(r.tool_trace) && Array.isArray(r.tool_results) && obj(r.validation);",
+                  "check('Agent 응답 계약 - tool_trace, tool_results, validation', () => shape);",
+                  "if (shape) {",
+                  "    const trace = r.tool_trace;",
+                  "    const results = r.tool_results;",
+                  "    check('서버의 필수 Tool 및 출처 검증', () => r.validation.required_tools_observed === true && r.validation.citations_match_context === true);",
+                  "    check('요청에 필요한 Tool 실행', () => required.every(n => trace.some(t => t.tool === n && t.status === expectedToolStatus)) && trace.every(t => required.includes(t.tool) && ['found','not_found','error'].includes(t.status) && nonempty(t.tool_call_id)));",
+                  "    check('Tool 실행 기록과 SQL 결과 연결', () => new Set(trace.map(t => t.tool_call_id)).size === trace.length && sameSet(results.map(x => x.tool_call_id), trace.filter(t => t.tool !== 'rag_search').map(t => t.tool_call_id)) && results.every(x => obj(x.data) && trace.some(t => t.tool === x.tool && t.tool_call_id === x.tool_call_id && t.status === x.data.status)));",
+                  "    const byTool = n => results.filter(x => x.tool === n).map(x => x.data);",
+                  "check('제목 검색: 검색어, ID 오름차순, 최대 5건', () => {const a=byTool('search_by_title');return a.length>0 && a.every(d=>d.status==='found' && d.keyword===keyword && Array.isArray(d.rows) && d.rows.length>=1 && d.rows.length<=5 && d.rows.every((v,i)=>pos(v.report_id) && typeof v.title==='string' && cats.includes(v.category_code) && (cat===null||v.category_code===cat) && (!i||v.report_id>d.rows[i-1].report_id)));});",
+                  "check('상세 조회: ID 일치, 본문 최대 3,000자, truncated', () => {const a=byTool('get_report_detail');return a.length>0 && a.every(d=>d.status==='found' && obj(d.row) && pos(d.report_id) && d.row.report_id===d.report_id && typeof d.row.title==='string' && cats.includes(d.row.category_code) && (cat===null||d.row.category_code===cat) && pos(d.row.revision) && typeof d.row.content_preview==='string' && Array.from(d.row.content_preview).length<=3000 && typeof d.row.truncated==='boolean' && (!d.row.truncated || Array.from(d.row.content_preview).length===3000));});",
+                  "check('순차 호출: 첫 검색 결과 ID를 후속 상세 조회에 사용', () => {const t=results.filter(x=>x.tool==='search_by_title'&&x.data.status==='found');const d=results.filter(x=>x.tool==='get_report_detail');if(!t.length||!d.length||!t[0].data.rows.length)return false;const id=t[0].data.rows[0].report_id;const i=trace.findIndex(x=>x.tool_call_id===t[0].tool_call_id);return i>=0&&t.every(x=>x.data.rows[0].report_id===id)&&d.every(x=>x.data.report_id===id&&trace.findIndex(y=>y.tool_call_id===x.tool_call_id)>i);});",
+                  "}",
+                  "}",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "T07 | 핵심 내용 + 인덱싱 상태",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://127.0.0.1:8000/api/v1/agent/ask",
+            "description": "실제 모델 API 호출로 비용이 발생할 수 있습니다. 필요한 요청만 Send 하세요. 필수 Tool: rag_search, lookup_status. 정상 HTTP 200, 기대 업무 상태 completed. 보고서 63번이 없으면 Body의 번호를 본인 DB의 실제 보고서 ID로 바꿔 주세요.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"question\": \"보고서 63번의 핵심 내용과 현재 인덱싱 상태를 알려줘.\",\n    \"category_code\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 검사만 수행합니다. 요청을 변경하거나 추가 API를 호출하지 않습니다.",
+                  "function check(name, fn) { pm.test(name, function () { if (!fn()) throw new Error(name); }); }",
+                  "function obj(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }",
+                  "function nonempty(v) { return typeof v === 'string' && v.trim().length > 0; }",
+                  "function pos(v) { return Number.isSafeInteger(v) && v > 0; }",
+                  "function sameSet(a,b) { return a.length === b.length && new Set(a).size === a.length && a.every(x => b.includes(x)); }",
+                  "const cats = ['DAILY_WORK','DATA_PROCESSING','EXPERIMENT','MEETING','PROMPT','RESEARCH_PLAN'];",
+                  "let r = null;",
+                  "try { r = pm.response.json(); } catch (_) {}",
+                  "check('HTTP 200 - 요청 처리 성공', () => pm.response.code === 200);",
+                  "if (pm.response.code === 200) {",
+                  "    check('JSON 응답 확인', () => obj(r));",
+                  "    if (obj(r)) {",
+                  "const requestBody = JSON.parse(pm.request.body.raw);",
+                  "const question = requestBody.question;",
+                  "const cat = requestBody.category_code == null ? null : requestBody.category_code;",
+                  "const titleMatch = question.match(/제목에\\s*(?:\"([^\"\\n]+)\"|([A-Za-z0-9_%.-]+))\\s*(?:이|가)?\\s*(?:들어간|포함된)/);",
+                  "const keyword = titleMatch ? (titleMatch[1] || titleMatch[2]).trim() : null;",
+                  "const idMatch = question.replace(/제목에\\s*(?:\"([^\"\\n]+)\"|([A-Za-z0-9_%.-]+))\\s*(?:이|가)?\\s*(?:들어간|포함된)/, ' ').match(/(?:보고서\\s*(?:번호\\s*)?#?\\s*|RPT-|report\\s*(?:id\\s*)?#?\\s*)([0-9]+)/i);",
+                  "const rid = idMatch ? Number(idMatch[1]) : null;",
+                  "const contract = nonempty(r.request_id) && nonempty(r.answer) && Array.isArray(r.sources) && Number.isFinite(r.latency_ms) && r.latency_ms >= 0;",
+                  "check('공통 응답 계약 - request_id, answer, sources, latency_ms', () => contract);",
+                  "if (contract) {",
+                  "    check('출처 ID와 본문 인용 일치', () => r.sources.every(s => obj(s) && pos(s.report_id) && s.source_id === 'RPT-'+s.report_id && typeof s.title === 'string' && cats.includes(s.category_code) && pos(s.revision) && (cat === null || s.category_code === cat)) && sameSet(r.sources.map(s => s.source_id), [...new Set(r.answer.match(/RPT-\\d+/g) || [])]));",
+                  "check('업무 상태 - completed', () => r.status === 'completed');",
+                  "check('요청한 보고서의 출처',()=>rid!==null && r.sources.length===1 && r.sources[0].report_id===rid);",
+                  "const required = [\"rag_search\", \"lookup_status\"];",
+                  "const expectedToolStatus = \"found\";",
+                  "const shape = Array.isArray(r.tool_trace) && Array.isArray(r.tool_results) && obj(r.validation);",
+                  "check('Agent 응답 계약 - tool_trace, tool_results, validation', () => shape);",
+                  "if (shape) {",
+                  "    const trace = r.tool_trace;",
+                  "    const results = r.tool_results;",
+                  "    check('서버의 필수 Tool 및 출처 검증', () => r.validation.required_tools_observed === true && r.validation.citations_match_context === true);",
+                  "    check('요청에 필요한 Tool 실행', () => required.every(n => trace.some(t => t.tool === n && t.status === expectedToolStatus)) && trace.every(t => required.includes(t.tool) && ['found','not_found','error'].includes(t.status) && nonempty(t.tool_call_id)));",
+                  "    check('Tool 실행 기록과 SQL 결과 연결', () => new Set(trace.map(t => t.tool_call_id)).size === trace.length && sameSet(results.map(x => x.tool_call_id), trace.filter(t => t.tool !== 'rag_search').map(t => t.tool_call_id)) && results.every(x => obj(x.data) && trace.some(t => t.tool === x.tool && t.tool_call_id === x.tool_call_id && t.status === x.data.status)));",
+                  "    const byTool = n => results.filter(x => x.tool === n).map(x => x.data);",
+                  "check('상태 조회: 대상 ID, index_status, revision, embedding_fresh', () => {const a=byTool('lookup_status'); return a.length>0 && a.every(d => d.report_id===rid && d.status==='found' && cats.includes(d.category_code) && (cat===null || d.category_code===cat) && ['pending','ready','failed'].includes(d.index_status) && pos(d.revision) && typeof d.embedding_fresh==='boolean');});",
+                  "}",
+                  "}",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "99. 선택 검증 - 자료 없음 (정상 HTTP 200)",
+      "item": [
+        {
+          "name": "R02 | 없는 보고서 RAG (HTTP 200 · 근거 부족)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://127.0.0.1:8000/api/v1/rag/ask",
+            "description": "실제 모델 API 호출로 비용이 발생할 수 있습니다. 필요한 요청만 Send 하세요. 999999가 실제로 존재하지 않을 때 수행하세요. 422나 500을 기대하는 요청이 아닙니다.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"question\": \"보고서 999999번의 핵심 내용을 알려줘.\",\n    \"category_code\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 검사만 수행합니다. 요청을 변경하거나 추가 API를 호출하지 않습니다.",
+                  "function check(name, fn) { pm.test(name, function () { if (!fn()) throw new Error(name); }); }",
+                  "function obj(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }",
+                  "function nonempty(v) { return typeof v === 'string' && v.trim().length > 0; }",
+                  "function pos(v) { return Number.isSafeInteger(v) && v > 0; }",
+                  "function sameSet(a,b) { return a.length === b.length && new Set(a).size === a.length && a.every(x => b.includes(x)); }",
+                  "const cats = ['DAILY_WORK','DATA_PROCESSING','EXPERIMENT','MEETING','PROMPT','RESEARCH_PLAN'];",
+                  "let r = null;",
+                  "try { r = pm.response.json(); } catch (_) {}",
+                  "check('HTTP 200 - 요청 처리 성공', () => pm.response.code === 200);",
+                  "if (pm.response.code === 200) {",
+                  "    check('JSON 응답 확인', () => obj(r));",
+                  "    if (obj(r)) {",
+                  "const requestBody = JSON.parse(pm.request.body.raw);",
+                  "const question = requestBody.question;",
+                  "const cat = requestBody.category_code == null ? null : requestBody.category_code;",
+                  "const titleMatch = question.match(/제목에\\s*(?:\"([^\"\\n]+)\"|([A-Za-z0-9_%.-]+))\\s*(?:이|가)?\\s*(?:들어간|포함된)/);",
+                  "const keyword = titleMatch ? (titleMatch[1] || titleMatch[2]).trim() : null;",
+                  "const idMatch = question.replace(/제목에\\s*(?:\"([^\"\\n]+)\"|([A-Za-z0-9_%.-]+))\\s*(?:이|가)?\\s*(?:들어간|포함된)/, ' ').match(/(?:보고서\\s*(?:번호\\s*)?#?\\s*|RPT-|report\\s*(?:id\\s*)?#?\\s*)([0-9]+)/i);",
+                  "const rid = idMatch ? Number(idMatch[1]) : null;",
+                  "const contract = nonempty(r.request_id) && nonempty(r.answer) && Array.isArray(r.sources) && Number.isFinite(r.latency_ms) && r.latency_ms >= 0;",
+                  "check('공통 응답 계약 - request_id, answer, sources, latency_ms', () => contract);",
+                  "if (contract) {",
+                  "    check('출처 ID와 본문 인용 일치', () => r.sources.every(s => obj(s) && pos(s.report_id) && s.source_id === 'RPT-'+s.report_id && typeof s.title === 'string' && cats.includes(s.category_code) && pos(s.revision) && (cat === null || s.category_code === cat)) && sameSet(r.sources.map(s => s.source_id), [...new Set(r.answer.match(/RPT-\\d+/g) || [])]));",
+                  "check('업무 상태 - insufficient_evidence', () => r.status === 'insufficient_evidence');",
+                  "check('근거 부족: 출처 없음',()=>r.sources.length===0);",
+                  "}",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "T08 | 없는 보고서 상태 조회 (HTTP 200 · 근거 부족)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "http://127.0.0.1:8000/api/v1/agent/ask",
+            "description": "실제 모델 API 호출로 비용이 발생할 수 있습니다. 필요한 요청만 Send 하세요. 필수 Tool: lookup_status. 정상 HTTP 200, 기대 업무 상태 insufficient_evidence. 999999가 실제로 존재하지 않을 때만 근거 부족이 정상입니다.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"question\": \"보고서 999999번의 현재 인덱싱 상태를 알려줘.\",\n    \"category_code\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 검사만 수행합니다. 요청을 변경하거나 추가 API를 호출하지 않습니다.",
+                  "function check(name, fn) { pm.test(name, function () { if (!fn()) throw new Error(name); }); }",
+                  "function obj(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }",
+                  "function nonempty(v) { return typeof v === 'string' && v.trim().length > 0; }",
+                  "function pos(v) { return Number.isSafeInteger(v) && v > 0; }",
+                  "function sameSet(a,b) { return a.length === b.length && new Set(a).size === a.length && a.every(x => b.includes(x)); }",
+                  "const cats = ['DAILY_WORK','DATA_PROCESSING','EXPERIMENT','MEETING','PROMPT','RESEARCH_PLAN'];",
+                  "let r = null;",
+                  "try { r = pm.response.json(); } catch (_) {}",
+                  "check('HTTP 200 - 요청 처리 성공', () => pm.response.code === 200);",
+                  "if (pm.response.code === 200) {",
+                  "    check('JSON 응답 확인', () => obj(r));",
+                  "    if (obj(r)) {",
+                  "const requestBody = JSON.parse(pm.request.body.raw);",
+                  "const question = requestBody.question;",
+                  "const cat = requestBody.category_code == null ? null : requestBody.category_code;",
+                  "const titleMatch = question.match(/제목에\\s*(?:\"([^\"\\n]+)\"|([A-Za-z0-9_%.-]+))\\s*(?:이|가)?\\s*(?:들어간|포함된)/);",
+                  "const keyword = titleMatch ? (titleMatch[1] || titleMatch[2]).trim() : null;",
+                  "const idMatch = question.replace(/제목에\\s*(?:\"([^\"\\n]+)\"|([A-Za-z0-9_%.-]+))\\s*(?:이|가)?\\s*(?:들어간|포함된)/, ' ').match(/(?:보고서\\s*(?:번호\\s*)?#?\\s*|RPT-|report\\s*(?:id\\s*)?#?\\s*)([0-9]+)/i);",
+                  "const rid = idMatch ? Number(idMatch[1]) : null;",
+                  "const contract = nonempty(r.request_id) && nonempty(r.answer) && Array.isArray(r.sources) && Number.isFinite(r.latency_ms) && r.latency_ms >= 0;",
+                  "check('공통 응답 계약 - request_id, answer, sources, latency_ms', () => contract);",
+                  "if (contract) {",
+                  "    check('출처 ID와 본문 인용 일치', () => r.sources.every(s => obj(s) && pos(s.report_id) && s.source_id === 'RPT-'+s.report_id && typeof s.title === 'string' && cats.includes(s.category_code) && pos(s.revision) && (cat === null || s.category_code === cat)) && sameSet(r.sources.map(s => s.source_id), [...new Set(r.answer.match(/RPT-\\d+/g) || [])]));",
+                  "check('업무 상태 - insufficient_evidence', () => r.status === 'insufficient_evidence');",
+                  "check('SQL 조회는 RAG 출처가 없어도 정상',()=>r.sources.length===0);",
+                  "const required = [\"lookup_status\"];",
+                  "const expectedToolStatus = \"not_found\";",
+                  "const shape = Array.isArray(r.tool_trace) && Array.isArray(r.tool_results) && obj(r.validation);",
+                  "check('Agent 응답 계약 - tool_trace, tool_results, validation', () => shape);",
+                  "if (shape) {",
+                  "    const trace = r.tool_trace;",
+                  "    const results = r.tool_results;",
+                  "    check('서버의 필수 Tool 및 출처 검증', () => r.validation.required_tools_observed === true && r.validation.citations_match_context === true);",
+                  "    check('요청에 필요한 Tool 실행', () => required.every(n => trace.some(t => t.tool === n && t.status === expectedToolStatus)) && trace.every(t => required.includes(t.tool) && ['found','not_found','error'].includes(t.status) && nonempty(t.tool_call_id)));",
+                  "    check('Tool 실행 기록과 SQL 결과 연결', () => new Set(trace.map(t => t.tool_call_id)).size === trace.length && sameSet(results.map(x => x.tool_call_id), trace.filter(t => t.tool !== 'rag_search').map(t => t.tool_call_id)) && results.every(x => obj(x.data) && trace.some(t => t.tool === x.tool && t.tool_call_id === x.tool_call_id && t.status === x.data.status)));",
+                  "    const byTool = n => results.filter(x => x.tool === n).map(x => x.data);",
+                  "check('없는 보고서: ID 일치 및 not_found',()=>{const a=byTool('lookup_status');return a.length>0&&a.every(d=>d.report_id===rid&&d.status==='not_found'&&['category_code','index_status','revision','embedding_fresh'].every(k=>d[k]==null));});",
+                  "}",
+                  "}",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    }
+  ]
+}
