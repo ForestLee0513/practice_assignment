@@ -15,7 +15,7 @@ def make_category_count_tool(repo, scope, meter):
         return execute_sql_tool('count_reports_by_category', {'category_code': category_code},
                                 tool_call_id, scope, meter,
                                 # TODO D32-A03-03: API Category를 집계 함수에 전달하세요.
-                                lambda a, cat: repo.count_reports_by_category(__todo__("UNIMPLEMENTED_D32-A03-03")))
+                                lambda a, cat: repo.count_reports_by_category(cat))
     count_reports_by_category.handle_tool_error = True
     count_reports_by_category.handle_validation_error = 'invalid_input'
     return count_reports_by_category
