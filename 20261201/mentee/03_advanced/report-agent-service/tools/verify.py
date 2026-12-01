@@ -23,13 +23,13 @@ def sequential(out):
 def execution_budget(meter, settings):
     summary = meter.summary()
     # TODO D32-A06-01: Tool 호출 예약 수와 상한을 비교하세요.
-    require(__todo__("UNIMPLEMENTED_D32-A06-01"), 'tool_budget')
+    require(summary['tool_calls'] <= settings.max_tool_calls, 'tool_budget')
     # TODO D32-A06-02: Model 호출 예약 수와 상한을 비교하세요.
-    require(__todo__("UNIMPLEMENTED_D32-A06-02"), 'model_budget')
+    require(summary['model_calls'] <= settings.max_model_calls, 'model_budget')
     # TODO D32-A06-03: 사용량 보고 수와 Model 예약 수를 비교하세요.
-    require(__todo__("UNIMPLEMENTED_D32-A06-03"), 'usage_contract')
+    require(summary['usage_observed_calls'] <= summary['model_calls'], 'usage_contract')
     # TODO D32-A06-04: 경과 시간의 유효성을 검사하세요.
-    require(__todo__("UNIMPLEMENTED_D32-A06-04"), 'latency_contract')
+    require(summary['latency_ms'] >= 0, 'latency_contract')
     return summary
 
 def verify_answer(raw, required, rid=None):
