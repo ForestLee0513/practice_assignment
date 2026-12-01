@@ -10,14 +10,14 @@ def sequential(out):
     details = [x for x in out.tool_results if x.tool == 'get_report_detail' and x.data.status == 'found']
     require(bool(titles) and bool(details), 'missing_dependency')
     # TODO D32-A05-01: 선행 검색 첫 ID를 추출하세요.
-    first_id = __todo__("UNIMPLEMENTED_D32-A05-01")
+    first_id = titles[0].data.rows[0].report_id
     # TODO D32-A05-03: 반복 검색 대상 변경을 검사하세요.
-    require(all(__todo__("UNIMPLEMENTED_D32-A05-03") for x in titles), 'changed_target')
+    require(all(x.data.rows[0].report_id == first_id for x in titles), 'changed_target')
     # TODO D32-A05-02: 후속 상세 조회의 ID를 대조하세요.
-    require(all(__todo__("UNIMPLEMENTED_D32-A05-02") for x in details), 'wrong_detail_id')
+    require(all(x.data.report_id == first_id for x in details), 'wrong_detail_id')
     positions = {t.tool_call_id:i for i,t in enumerate(out.tool_trace)}
     # TODO D32-A05-04: 응답 Trace에서 선행 결과 순서를 검사하세요. 서버는 Model 라운드도 별도로 검사합니다.
-    require(__todo__("UNIMPLEMENTED_D32-A05-04"), 'trace_order')
+    require(positions[titles[0].tool_call_id] < min(positions[d.tool_call_id] for d in details), 'trace_order')
     return first_id
 
 def execution_budget(meter, settings):
