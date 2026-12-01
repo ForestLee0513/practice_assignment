@@ -61,7 +61,7 @@ class Repository:
         with self.db.read() as conn:
             rows = [dict(r) for r in conn.execute(sql, {
                 # TODO D32-A03-04: 제목 SQL의 Category bind parameter를 연결하세요.
-                'keyword': keyword, 'cat': __todo__("UNIMPLEMENTED_D32-A03-04"), 'limit': limit}).mappings()]
+                'keyword': keyword, 'cat': category, 'limit': limit}).mappings()]
         return {'status': 'found' if rows else 'not_found',
                 'keyword': keyword, 'rows': rows}
 
@@ -75,7 +75,7 @@ class Repository:
               AND (CAST(:cat AS text) IS NULL OR category_code = :cat)""")
         with self.db.read() as conn:
             # TODO D32-A03-05: 상세 SQL의 Category bind parameter를 연결하세요.
-            row = conn.execute(sql, {'rid': report_id, 'cat': __todo__("UNIMPLEMENTED_D32-A03-05")}).mappings().one_or_none()
+            row = conn.execute(sql, {'rid': report_id, 'cat': category}).mappings().one_or_none()
         return {'status': 'found' if row is not None else 'not_found',
                 'report_id': report_id, 'row': dict(row) if row is not None else None}
 
