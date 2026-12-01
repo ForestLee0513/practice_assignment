@@ -47,7 +47,7 @@ python -m pip check
 test -f .env || cp .env.example .env
 ```
 
-`.env`에 이전 실습에서 사용하던 `DATABASE_URL`, `OPENAI_API_KEY`, `LLM_MODEL`을 설정합니다. 기존 `report_agent_lab` DB, pgvector, E5 Embedding 및 Cross-Encoder Reranker의 CUDA 환경을 유지합니다. 신규 DB 생성이나 재인덱싱은 하지 않습니다.
+`.env`에 이전 실습에서 사용하던 `DATABASE_URL`, `OPENAI_API_KEY`, `LLM_MODEL=gpt-6-luna`를 설정합니다. 기존 `.env`를 그대로 사용하는 경우에도 이 모델명을 확인합니다. 기존 `report_agent_lab` DB, pgvector, E5 Embedding 및 Cross-Encoder Reranker의 CUDA 환경을 유지합니다. 신규 DB 생성이나 재인덱싱은 하지 않습니다.
 
 ```bash
 python -m tools.check_environment
