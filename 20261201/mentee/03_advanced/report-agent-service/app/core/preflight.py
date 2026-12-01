@@ -3,9 +3,13 @@ from app.services.errors import ServiceError
 
 def require_cuda():
     import torch
-    if not torch.cuda.is_available() or torch.cuda.device_count() < 1:
-        raise ServiceError('GPU_UNAVAILABLE')
-    return 'cuda:0'
+    if torch.cuda.is_available():
+        return 'cuda:0'
+    if torch.backends.mps.is_available():
+        return 'mps'
+
+    raise ServiceError('GPU_UNAVAILABLE')
+
 
 def preflight(settings, repo):
 
