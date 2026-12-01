@@ -15,20 +15,20 @@ logger = logging.getLogger('uvicorn.error')
 def ask(body: AskRequest, request: Request):
     # 유효하지 않은 사용자 ID는 GPU·DB·LLM 실행 전에 거절한다.
     # TODO D32-A07-04: 실제 처리 전 사용자 ID 범위를 검사하세요.
-    __todo__("UNIMPLEMENTED_D32-A07-04")
+    task_report_ids(body.question)
     runtime = request.app.state.get_runtime()
     runtime.health()
     request_id = str(uuid4())
     # TODO D32-A07-03: 요청별 독립 Meter를 생성하세요.
-    meter = __todo__("UNIMPLEMENTED_D32-A07-03")
+    meter = Meter(runtime.settings)
     try:
         # 실제 Agent의 Tool 선택과 실행은 create_agent 내부에서 이루어진다.
         # TODO D32-A07-01: Agent Service에 현재 요청과 Meter를 전달하세요.
-        result = __todo__("UNIMPLEMENTED_D32-A07-01")
+        result = runtime.agent.ask(request_id, body, meter)
     except ServiceError as exc:
         logger.warning('agent request=%s error=%s metrics=%s', request_id, exc.code, meter.summary())
         raise
     # Ledger 원문이나 Prompt가 아닌 안전한 수치만 기록한다.
     logger.info('agent request=%s status=%s metrics=%s', request_id, result['status'], meter.summary())
     # TODO D32-A07-02: 검증된 Agent 결과를 반환하세요.
-    return __todo__("UNIMPLEMENTED_D32-A07-02")
+    return result
