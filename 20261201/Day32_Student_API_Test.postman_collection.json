@@ -1,0 +1,1148 @@
+{
+  "info": {
+    "_postman_id": "8c1a6236-7e09-47d4-953b-7f2ea4213a1e",
+    "name": "Day32 | 2026-12-01 · Five Tools API Test",
+    "description": "20261201(2).zip의 공통 API 계약 기준.\n1. mentor 또는 mentee의 선택 난이도 report-agent-service에서 .env 설정 및 TODO 완료 후 python -m app.main 실행. baseline_day31 서버는 실행하지 않습니다.\n2. 이 JSON 하나를 Import. Environment는 No Environment로 두고 컬렉션 Variables에서 base_url, report_id, missing_id, keyword를 설정합니다.\n3. python -m tools.check_report_db --report-id 63 --missing-id 999999 로 실제 적격/부재 ID를 확인. keyword는 제목에 실제 존재하는 문자열로 변경(따옴표·역슬래시·제어문자 제외).\n4. 00, 01부터 Send. 02~04는 실제 LLM 호출 가능: allow_paid_llm=true로 바꾼 뒤 필요한 요청만 Send. T06은 제목 첫 결과의 상세 ID를 검사하고 T07은 Tool 순서를 강제하지 않습니다.\n5. Test Results에서 HTTP/업무 상태/Tool 실행/출처/구조화 SQL 결과를 확인. DB 독립 검증·변경 전후 비교는 원본 tools.run_lab 08 --live --allow-paid-llm 에서 수행. 이 컬렉션은 모델 응답의 사실성이나 실제 Tool 호출 round 자체를 독립 증명하지 않습니다.\nAPI Key/DB 비밀번호는 서버 .env에만 설정. Postman에 넣지 마세요. 최신 Postman Desktop의 skipRequest 기능을 사용합니다.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 서버 및 환경 확인",
+      "item": [
+        {
+          "name": "00-A OpenAPI - Day32 서버 확인",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/openapi.json",
+            "description": "Day31 또는 baseline 서버를 실행한 것이 아닌지 확인합니다."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let r;",
+                  "try { r = pm.response.json(); } catch (_) { r = null; }",
+                  "function check(name, fn) { pm.test(name, function () { if (!fn()) throw new Error(name); }); }",
+                  "function ok(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }",
+                  "function integer(v) { return Number.isSafeInteger(v) && v > 0; }",
+                  "function nonempty(v) { return typeof v === 'string' && v.trim().length > 0; }",
+                  "function sameSet(a,b) { return a.length === b.length && new Set(a).size === a.length && a.every(x => b.includes(x)); }",
+                  "const cats = [\"DAILY_WORK\", \"DATA_PROCESSING\", \"EXPERIMENT\", \"MEETING\", \"PROMPT\", \"RESEARCH_PLAN\"];",
+                  "const rid = Number(pm.variables.get('report_id'));",
+                  "const mid = Number(pm.variables.get('missing_id'));",
+                  "const keyword = String(pm.variables.get('keyword'));",
+                  "check('HTTP 200',()=>pm.response.code===200);",
+                  "check('Day32 API 확인',()=>r.info.title==='Day32 Report Agent Service' && !!r.paths['/health'].get && !!r.paths['/api/v1/rag/ask'].post && !!r.paths['/api/v1/agent/ask'].post);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "00-B Health - DB · CUDA · LLM 설정",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/health",
+            "description": "유료 LLM 추론은 하지 않습니다. llm_live_verified=false가 정상입니다."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let r;",
+                  "try { r = pm.response.json(); } catch (_) { r = null; }",
+                  "function check(name, fn) { pm.test(name, function () { if (!fn()) throw new Error(name); }); }",
+                  "function ok(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }",
+                  "function integer(v) { return Number.isSafeInteger(v) && v > 0; }",
+                  "function nonempty(v) { return typeof v === 'string' && v.trim().length > 0; }",
+                  "function sameSet(a,b) { return a.length === b.length && new Set(a).size === a.length && a.every(x => b.includes(x)); }",
+                  "const cats = [\"DAILY_WORK\", \"DATA_PROCESSING\", \"EXPERIMENT\", \"MEETING\", \"PROMPT\", \"RESEARCH_PLAN\"];",
+                  "const rid = Number(pm.variables.get('report_id'));",
+                  "const mid = Number(pm.variables.get('missing_id'));",
+                  "const keyword = String(pm.variables.get('keyword'));",
+                  "check('HTTP 200',()=>pm.response.code===200);",
+                  "check('DB 및 pgvector',()=>r.db==='ready' && r.database==='report_agent_lab' && nonempty(r.pgvector) && Number.isSafeInteger(r.eligible_vectors) && r.eligible_vectors>0);",
+                  "check('6개 보고서 유형',()=>sameSet(r.categories,cats));",
+                  "check('CUDA 및 모델 설정',()=>r.gpu==='cuda:0' && r.embedding_model==='intfloat/multilingual-e5-small' && r.reranker_model==='BAAI/bge-reranker-v2-m3' && r.llm==='configured' && r.llm_live_verified===false);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "01 입력 오류 (LLM 호출 없음)",
+      "item": [
+        {
+          "name": "V01 Direct RAG - 짧은 질문",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/rag/ask",
+            "description": "정상 기대값: HTTP 422 / VALIDATION_ERROR. 오류를 정상적으로 차단하는 검사입니다.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"안녕\",\n  \"category_code\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let r;",
+                  "try { r = pm.response.json(); } catch (_) { r = null; }",
+                  "function check(name, fn) { pm.test(name, function () { if (!fn()) throw new Error(name); }); }",
+                  "function ok(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }",
+                  "function integer(v) { return Number.isSafeInteger(v) && v > 0; }",
+                  "function nonempty(v) { return typeof v === 'string' && v.trim().length > 0; }",
+                  "function sameSet(a,b) { return a.length === b.length && new Set(a).size === a.length && a.every(x => b.includes(x)); }",
+                  "const cats = [\"DAILY_WORK\", \"DATA_PROCESSING\", \"EXPERIMENT\", \"MEETING\", \"PROMPT\", \"RESEARCH_PLAN\"];",
+                  "const rid = Number(pm.variables.get('report_id'));",
+                  "const mid = Number(pm.variables.get('missing_id'));",
+                  "const keyword = String(pm.variables.get('keyword'));",
+                  "check('HTTP 422',()=>pm.response.code===422);",
+                  "check('입력 검증 오류 계약',()=>r.error.code==='VALIDATION_ERROR' && nonempty(r.error.message) && ok(r.error.details));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "V02 Direct RAG - 허용되지 않은 k",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/rag/ask",
+            "description": "정상 기대값: HTTP 422 / VALIDATION_ERROR. 오류를 정상적으로 차단하는 검사입니다.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"보고서 핵심 내용을 알려줘.\",\n  \"category_code\": null,\n  \"k\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let r;",
+                  "try { r = pm.response.json(); } catch (_) { r = null; }",
+                  "function check(name, fn) { pm.test(name, function () { if (!fn()) throw new Error(name); }); }",
+                  "function ok(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }",
+                  "function integer(v) { return Number.isSafeInteger(v) && v > 0; }",
+                  "function nonempty(v) { return typeof v === 'string' && v.trim().length > 0; }",
+                  "function sameSet(a,b) { return a.length === b.length && new Set(a).size === a.length && a.every(x => b.includes(x)); }",
+                  "const cats = [\"DAILY_WORK\", \"DATA_PROCESSING\", \"EXPERIMENT\", \"MEETING\", \"PROMPT\", \"RESEARCH_PLAN\"];",
+                  "const rid = Number(pm.variables.get('report_id'));",
+                  "const mid = Number(pm.variables.get('missing_id'));",
+                  "const keyword = String(pm.variables.get('keyword'));",
+                  "check('HTTP 422',()=>pm.response.code===422);",
+                  "check('입력 검증 오류 계약',()=>r.error.code==='VALIDATION_ERROR' && nonempty(r.error.message) && ok(r.error.details));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "V03 Direct RAG - 잘못된 카테고리",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/rag/ask",
+            "description": "정상 기대값: HTTP 422 / VALIDATION_ERROR. 오류를 정상적으로 차단하는 검사입니다.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"보고서 핵심 내용을 알려줘.\",\n  \"category_code\": \"INVALID\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let r;",
+                  "try { r = pm.response.json(); } catch (_) { r = null; }",
+                  "function check(name, fn) { pm.test(name, function () { if (!fn()) throw new Error(name); }); }",
+                  "function ok(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }",
+                  "function integer(v) { return Number.isSafeInteger(v) && v > 0; }",
+                  "function nonempty(v) { return typeof v === 'string' && v.trim().length > 0; }",
+                  "function sameSet(a,b) { return a.length === b.length && new Set(a).size === a.length && a.every(x => b.includes(x)); }",
+                  "const cats = [\"DAILY_WORK\", \"DATA_PROCESSING\", \"EXPERIMENT\", \"MEETING\", \"PROMPT\", \"RESEARCH_PLAN\"];",
+                  "const rid = Number(pm.variables.get('report_id'));",
+                  "const mid = Number(pm.variables.get('missing_id'));",
+                  "const keyword = String(pm.variables.get('keyword'));",
+                  "check('HTTP 422',()=>pm.response.code===422);",
+                  "check('입력 검증 오류 계약',()=>r.error.code==='VALIDATION_ERROR' && nonempty(r.error.message) && ok(r.error.details));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "V04 Agent - 빈 질문",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/agent/ask",
+            "description": "정상 기대값: HTTP 422 / VALIDATION_ERROR. 오류를 정상적으로 차단하는 검사입니다.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"\",\n  \"category_code\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let r;",
+                  "try { r = pm.response.json(); } catch (_) { r = null; }",
+                  "function check(name, fn) { pm.test(name, function () { if (!fn()) throw new Error(name); }); }",
+                  "function ok(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }",
+                  "function integer(v) { return Number.isSafeInteger(v) && v > 0; }",
+                  "function nonempty(v) { return typeof v === 'string' && v.trim().length > 0; }",
+                  "function sameSet(a,b) { return a.length === b.length && new Set(a).size === a.length && a.every(x => b.includes(x)); }",
+                  "const cats = [\"DAILY_WORK\", \"DATA_PROCESSING\", \"EXPERIMENT\", \"MEETING\", \"PROMPT\", \"RESEARCH_PLAN\"];",
+                  "const rid = Number(pm.variables.get('report_id'));",
+                  "const mid = Number(pm.variables.get('missing_id'));",
+                  "const keyword = String(pm.variables.get('keyword'));",
+                  "check('HTTP 422',()=>pm.response.code===422);",
+                  "check('입력 검증 오류 계약',()=>r.error.code==='VALIDATION_ERROR' && nonempty(r.error.message) && ok(r.error.details));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "V05 Agent - 질문 자료형 오류",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/agent/ask",
+            "description": "정상 기대값: HTTP 422 / VALIDATION_ERROR. 오류를 정상적으로 차단하는 검사입니다.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": 123,\n  \"category_code\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let r;",
+                  "try { r = pm.response.json(); } catch (_) { r = null; }",
+                  "function check(name, fn) { pm.test(name, function () { if (!fn()) throw new Error(name); }); }",
+                  "function ok(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }",
+                  "function integer(v) { return Number.isSafeInteger(v) && v > 0; }",
+                  "function nonempty(v) { return typeof v === 'string' && v.trim().length > 0; }",
+                  "function sameSet(a,b) { return a.length === b.length && new Set(a).size === a.length && a.every(x => b.includes(x)); }",
+                  "const cats = [\"DAILY_WORK\", \"DATA_PROCESSING\", \"EXPERIMENT\", \"MEETING\", \"PROMPT\", \"RESEARCH_PLAN\"];",
+                  "const rid = Number(pm.variables.get('report_id'));",
+                  "const mid = Number(pm.variables.get('missing_id'));",
+                  "const keyword = String(pm.variables.get('keyword'));",
+                  "check('HTTP 422',()=>pm.response.code===422);",
+                  "check('입력 검증 오류 계약',()=>r.error.code==='VALIDATION_ERROR' && nonempty(r.error.message) && ok(r.error.details));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "V06 Agent - 보고서 ID 0",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/agent/ask",
+            "description": "정상 기대값: HTTP 422 / VALIDATION_ERROR. 오류를 정상적으로 차단하는 검사입니다.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"보고서 0번의 상세 정보를 알려줘.\",\n  \"category_code\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let r;",
+                  "try { r = pm.response.json(); } catch (_) { r = null; }",
+                  "function check(name, fn) { pm.test(name, function () { if (!fn()) throw new Error(name); }); }",
+                  "function ok(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }",
+                  "function integer(v) { return Number.isSafeInteger(v) && v > 0; }",
+                  "function nonempty(v) { return typeof v === 'string' && v.trim().length > 0; }",
+                  "function sameSet(a,b) { return a.length === b.length && new Set(a).size === a.length && a.every(x => b.includes(x)); }",
+                  "const cats = [\"DAILY_WORK\", \"DATA_PROCESSING\", \"EXPERIMENT\", \"MEETING\", \"PROMPT\", \"RESEARCH_PLAN\"];",
+                  "const rid = Number(pm.variables.get('report_id'));",
+                  "const mid = Number(pm.variables.get('missing_id'));",
+                  "const keyword = String(pm.variables.get('keyword'));",
+                  "check('HTTP 422',()=>pm.response.code===422);",
+                  "check('입력 검증 오류 계약',()=>r.error.code==='VALIDATION_ERROR' && nonempty(r.error.message) && ok(r.error.details));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 Direct RAG - 기존 기능 회귀 확인",
+      "item": [
+        {
+          "name": "R01 기존 보고서 핵심 내용",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/rag/ask",
+            "description": "report_id는 실제 검색 적격 ID여야 합니다.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"보고서 {{report_id}}번의 핵심 내용을 알려줘.\",\n  \"category_code\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 실제 API 요청은 과금 가능성이 있습니다. Variables에서 true로 바꾼 경우만 전송.",
+                  "const allowed = String(pm.variables.get('allow_paid_llm')) === 'true';",
+                  "const rid = Number(pm.variables.get('report_id'));",
+                  "const mid = Number(pm.variables.get('missing_id'));",
+                  "const kw = String(pm.variables.get('keyword'));",
+                  "const valid = [rid,mid].every(v=>Number.isSafeInteger(v)&&v>0) && rid!==mid && kw.trim()===kw && Array.from(kw).length>=1 && Array.from(kw).length<=100 && !/[\"\\\\\\x00-\\x1f]/.test(kw) && !kw.includes('{{') && !kw.includes('}}');",
+                  "if (!allowed || !valid) {",
+                  "  console.warn(!allowed ? '실제 LLM 호출 차단: Variables에서 allow_paid_llm=true로 설정하세요.' : 'report_id/missing_id/keyword 설정을 확인하세요.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let r;",
+                  "try { r = pm.response.json(); } catch (_) { r = null; }",
+                  "function check(name, fn) { pm.test(name, function () { if (!fn()) throw new Error(name); }); }",
+                  "function ok(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }",
+                  "function integer(v) { return Number.isSafeInteger(v) && v > 0; }",
+                  "function nonempty(v) { return typeof v === 'string' && v.trim().length > 0; }",
+                  "function sameSet(a,b) { return a.length === b.length && new Set(a).size === a.length && a.every(x => b.includes(x)); }",
+                  "const cats = [\"DAILY_WORK\", \"DATA_PROCESSING\", \"EXPERIMENT\", \"MEETING\", \"PROMPT\", \"RESEARCH_PLAN\"];",
+                  "const rid = Number(pm.variables.get('report_id'));",
+                  "const mid = Number(pm.variables.get('missing_id'));",
+                  "const keyword = String(pm.variables.get('keyword'));",
+                  "check('HTTP 200', () => pm.response.code === 200);",
+                  "check('공통 응답 계약', () => ok(r) && nonempty(r.request_id) && nonempty(r.answer) && Array.isArray(r.sources) && Number.isFinite(r.latency_ms) && r.latency_ms >= 0);",
+                  "check('출처 구조 및 본문 인용 일치', () => r.sources.every(s => integer(s.report_id) && s.source_id === 'RPT-'+s.report_id && typeof s.title === 'string' && cats.includes(s.category_code) && integer(s.revision)) && sameSet(r.sources.map(s => s.source_id), [...new Set(r.answer.match(/RPT-\\d+/g) || [])]));",
+                  "check('completed · 요청 보고서만 인용',()=>r.status==='completed' && r.sources.length===1 && r.sources[0].report_id===rid);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "R02 없는 보고서 - 근거 부족",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/rag/ask",
+            "description": "missing_id가 실제로 존재하지 않아야 합니다.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"보고서 {{missing_id}}번의 핵심 내용을 알려줘.\",\n  \"category_code\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 실제 API 요청은 과금 가능성이 있습니다. Variables에서 true로 바꾼 경우만 전송.",
+                  "const allowed = String(pm.variables.get('allow_paid_llm')) === 'true';",
+                  "const rid = Number(pm.variables.get('report_id'));",
+                  "const mid = Number(pm.variables.get('missing_id'));",
+                  "const kw = String(pm.variables.get('keyword'));",
+                  "const valid = [rid,mid].every(v=>Number.isSafeInteger(v)&&v>0) && rid!==mid && kw.trim()===kw && Array.from(kw).length>=1 && Array.from(kw).length<=100 && !/[\"\\\\\\x00-\\x1f]/.test(kw) && !kw.includes('{{') && !kw.includes('}}');",
+                  "if (!allowed || !valid) {",
+                  "  console.warn(!allowed ? '실제 LLM 호출 차단: Variables에서 allow_paid_llm=true로 설정하세요.' : 'report_id/missing_id/keyword 설정을 확인하세요.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let r;",
+                  "try { r = pm.response.json(); } catch (_) { r = null; }",
+                  "function check(name, fn) { pm.test(name, function () { if (!fn()) throw new Error(name); }); }",
+                  "function ok(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }",
+                  "function integer(v) { return Number.isSafeInteger(v) && v > 0; }",
+                  "function nonempty(v) { return typeof v === 'string' && v.trim().length > 0; }",
+                  "function sameSet(a,b) { return a.length === b.length && new Set(a).size === a.length && a.every(x => b.includes(x)); }",
+                  "const cats = [\"DAILY_WORK\", \"DATA_PROCESSING\", \"EXPERIMENT\", \"MEETING\", \"PROMPT\", \"RESEARCH_PLAN\"];",
+                  "const rid = Number(pm.variables.get('report_id'));",
+                  "const mid = Number(pm.variables.get('missing_id'));",
+                  "const keyword = String(pm.variables.get('keyword'));",
+                  "check('HTTP 200', () => pm.response.code === 200);",
+                  "check('공통 응답 계약', () => ok(r) && nonempty(r.request_id) && nonempty(r.answer) && Array.isArray(r.sources) && Number.isFinite(r.latency_ms) && r.latency_ms >= 0);",
+                  "check('출처 구조 및 본문 인용 일치', () => r.sources.every(s => integer(s.report_id) && s.source_id === 'RPT-'+s.report_id && typeof s.title === 'string' && cats.includes(s.category_code) && integer(s.revision)) && sameSet(r.sources.map(s => s.source_id), [...new Set(r.answer.match(/RPT-\\d+/g) || [])]));",
+                  "check('insufficient_evidence · 출처 없음',()=>r.status==='insufficient_evidence' && r.sources.length===0);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 Agent - 5개 Tool 단독 요청",
+      "item": [
+        {
+          "name": "T01 | RAG 검색",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/agent/ask",
+            "description": "필수 Tool: rag_search / 기대 업무 상태: completed. 실제 모델 출력은 매 실행 달라질 수 있습니다. Test Results는 응답 계약 검사입니다.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"보고서 {{report_id}}번의 핵심 내용을 알려줘.\",\n  \"category_code\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 실제 API 요청은 과금 가능성이 있습니다. Variables에서 true로 바꾼 경우만 전송.",
+                  "const allowed = String(pm.variables.get('allow_paid_llm')) === 'true';",
+                  "const rid = Number(pm.variables.get('report_id'));",
+                  "const mid = Number(pm.variables.get('missing_id'));",
+                  "const kw = String(pm.variables.get('keyword'));",
+                  "const valid = [rid,mid].every(v=>Number.isSafeInteger(v)&&v>0) && rid!==mid && kw.trim()===kw && Array.from(kw).length>=1 && Array.from(kw).length<=100 && !/[\"\\\\\\x00-\\x1f]/.test(kw) && !kw.includes('{{') && !kw.includes('}}');",
+                  "if (!allowed || !valid) {",
+                  "  console.warn(!allowed ? '실제 LLM 호출 차단: Variables에서 allow_paid_llm=true로 설정하세요.' : 'report_id/missing_id/keyword 설정을 확인하세요.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let r;",
+                  "try { r = pm.response.json(); } catch (_) { r = null; }",
+                  "function check(name, fn) { pm.test(name, function () { if (!fn()) throw new Error(name); }); }",
+                  "function ok(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }",
+                  "function integer(v) { return Number.isSafeInteger(v) && v > 0; }",
+                  "function nonempty(v) { return typeof v === 'string' && v.trim().length > 0; }",
+                  "function sameSet(a,b) { return a.length === b.length && new Set(a).size === a.length && a.every(x => b.includes(x)); }",
+                  "const cats = [\"DAILY_WORK\", \"DATA_PROCESSING\", \"EXPERIMENT\", \"MEETING\", \"PROMPT\", \"RESEARCH_PLAN\"];",
+                  "const rid = Number(pm.variables.get('report_id'));",
+                  "const mid = Number(pm.variables.get('missing_id'));",
+                  "const keyword = String(pm.variables.get('keyword'));",
+                  "check('HTTP 200', () => pm.response.code === 200);",
+                  "check('공통 응답 계약', () => ok(r) && nonempty(r.request_id) && nonempty(r.answer) && Array.isArray(r.sources) && Number.isFinite(r.latency_ms) && r.latency_ms >= 0);",
+                  "check('출처 구조 및 본문 인용 일치', () => r.sources.every(s => integer(s.report_id) && s.source_id === 'RPT-'+s.report_id && typeof s.title === 'string' && cats.includes(s.category_code) && integer(s.revision)) && sameSet(r.sources.map(s => s.source_id), [...new Set(r.answer.match(/RPT-\\d+/g) || [])]));",
+                  "const required=[\"rag_search\"];",
+                  "const expectedToolStatus=\"found\";",
+                  "check('Agent 응답 구조', () => Array.isArray(r.tool_trace) && Array.isArray(r.tool_results) && ok(r.validation));",
+                  "check('필수 Tool 검증 플래그', () => r.validation.required_tools_observed === true && r.validation.citations_match_context === true);",
+                  "check('필수 Tool 실행 및 허용 범위', () => required.every(n => r.tool_trace.some(t => t.tool === n && t.status === expectedToolStatus)) && r.tool_trace.every(t => required.includes(t.tool) && ['found','not_found','error'].includes(t.status) && nonempty(t.tool_call_id)));",
+                  "check('Tool Call ID 중복 없음 및 SQL 결과 대응', () => { const ids=r.tool_trace.map(t=>t.tool_call_id); return new Set(ids).size === ids.length && sameSet(r.tool_results.map(x=>x.tool_call_id),r.tool_trace.filter(t=>t.tool!=='rag_search').map(t=>t.tool_call_id)) && r.tool_results.every(x=>ok(x.data) && r.tool_trace.some(t=>t.tool_call_id===x.tool_call_id && t.tool===x.tool && t.status===x.data.status)); });",
+                  "check('업무 상태: completed',()=>r.status==='completed');",
+                  "check('요청 보고서만 인용',()=>r.sources.length===1 && r.sources[0].report_id===rid);"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "T02 | 인덱싱 상태",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/agent/ask",
+            "description": "필수 Tool: lookup_status / 기대 업무 상태: completed. 실제 모델 출력은 매 실행 달라질 수 있습니다. Test Results는 응답 계약 검사입니다.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"보고서 {{report_id}}번의 현재 인덱싱 상태를 알려줘.\",\n  \"category_code\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 실제 API 요청은 과금 가능성이 있습니다. Variables에서 true로 바꾼 경우만 전송.",
+                  "const allowed = String(pm.variables.get('allow_paid_llm')) === 'true';",
+                  "const rid = Number(pm.variables.get('report_id'));",
+                  "const mid = Number(pm.variables.get('missing_id'));",
+                  "const kw = String(pm.variables.get('keyword'));",
+                  "const valid = [rid,mid].every(v=>Number.isSafeInteger(v)&&v>0) && rid!==mid && kw.trim()===kw && Array.from(kw).length>=1 && Array.from(kw).length<=100 && !/[\"\\\\\\x00-\\x1f]/.test(kw) && !kw.includes('{{') && !kw.includes('}}');",
+                  "if (!allowed || !valid) {",
+                  "  console.warn(!allowed ? '실제 LLM 호출 차단: Variables에서 allow_paid_llm=true로 설정하세요.' : 'report_id/missing_id/keyword 설정을 확인하세요.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let r;",
+                  "try { r = pm.response.json(); } catch (_) { r = null; }",
+                  "function check(name, fn) { pm.test(name, function () { if (!fn()) throw new Error(name); }); }",
+                  "function ok(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }",
+                  "function integer(v) { return Number.isSafeInteger(v) && v > 0; }",
+                  "function nonempty(v) { return typeof v === 'string' && v.trim().length > 0; }",
+                  "function sameSet(a,b) { return a.length === b.length && new Set(a).size === a.length && a.every(x => b.includes(x)); }",
+                  "const cats = [\"DAILY_WORK\", \"DATA_PROCESSING\", \"EXPERIMENT\", \"MEETING\", \"PROMPT\", \"RESEARCH_PLAN\"];",
+                  "const rid = Number(pm.variables.get('report_id'));",
+                  "const mid = Number(pm.variables.get('missing_id'));",
+                  "const keyword = String(pm.variables.get('keyword'));",
+                  "check('HTTP 200', () => pm.response.code === 200);",
+                  "check('공통 응답 계약', () => ok(r) && nonempty(r.request_id) && nonempty(r.answer) && Array.isArray(r.sources) && Number.isFinite(r.latency_ms) && r.latency_ms >= 0);",
+                  "check('출처 구조 및 본문 인용 일치', () => r.sources.every(s => integer(s.report_id) && s.source_id === 'RPT-'+s.report_id && typeof s.title === 'string' && cats.includes(s.category_code) && integer(s.revision)) && sameSet(r.sources.map(s => s.source_id), [...new Set(r.answer.match(/RPT-\\d+/g) || [])]));",
+                  "const required=[\"lookup_status\"];",
+                  "const expectedToolStatus=\"found\";",
+                  "check('Agent 응답 구조', () => Array.isArray(r.tool_trace) && Array.isArray(r.tool_results) && ok(r.validation));",
+                  "check('필수 Tool 검증 플래그', () => r.validation.required_tools_observed === true && r.validation.citations_match_context === true);",
+                  "check('필수 Tool 실행 및 허용 범위', () => required.every(n => r.tool_trace.some(t => t.tool === n && t.status === expectedToolStatus)) && r.tool_trace.every(t => required.includes(t.tool) && ['found','not_found','error'].includes(t.status) && nonempty(t.tool_call_id)));",
+                  "check('Tool Call ID 중복 없음 및 SQL 결과 대응', () => { const ids=r.tool_trace.map(t=>t.tool_call_id); return new Set(ids).size === ids.length && sameSet(r.tool_results.map(x=>x.tool_call_id),r.tool_trace.filter(t=>t.tool!=='rag_search').map(t=>t.tool_call_id)) && r.tool_results.every(x=>ok(x.data) && r.tool_trace.some(t=>t.tool_call_id===x.tool_call_id && t.tool===x.tool && t.status===x.data.status)); });",
+                  "check('업무 상태: completed',()=>r.status==='completed');",
+                  "check('SQL 전용 응답은 RAG 출처 없음',()=>r.sources.length===0);",
+                  "check('상태 조회 대상 및 실제 결과 형식', () => r.tool_results.filter(x=>x.tool==='lookup_status').every(x=>{ const d=x.data; return d.report_id===rid && (d.status==='found' ? cats.includes(d.category_code) && ['pending','ready','failed'].includes(d.index_status) && integer(d.revision) && typeof d.embedding_fresh==='boolean' && r.answer.split('\\n\\n').includes(`보고서 ${d.report_id}: index_status=${d.index_status}, revision=${d.revision}, embedding_fresh=${d.embedding_fresh}`) : d.status==='not_found' && ['category_code','index_status','revision','embedding_fresh'].every(k=>d[k]==null)); }));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "T03 | 제목 검색",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/agent/ask",
+            "description": "필수 Tool: search_by_title / 기대 업무 상태: completed. 실제 모델 출력은 매 실행 달라질 수 있습니다. Test Results는 응답 계약 검사입니다.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"제목에 \\\"{{keyword}}\\\"가 들어간 보고서를 찾아줘.\",\n  \"category_code\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 실제 API 요청은 과금 가능성이 있습니다. Variables에서 true로 바꾼 경우만 전송.",
+                  "const allowed = String(pm.variables.get('allow_paid_llm')) === 'true';",
+                  "const rid = Number(pm.variables.get('report_id'));",
+                  "const mid = Number(pm.variables.get('missing_id'));",
+                  "const kw = String(pm.variables.get('keyword'));",
+                  "const valid = [rid,mid].every(v=>Number.isSafeInteger(v)&&v>0) && rid!==mid && kw.trim()===kw && Array.from(kw).length>=1 && Array.from(kw).length<=100 && !/[\"\\\\\\x00-\\x1f]/.test(kw) && !kw.includes('{{') && !kw.includes('}}');",
+                  "if (!allowed || !valid) {",
+                  "  console.warn(!allowed ? '실제 LLM 호출 차단: Variables에서 allow_paid_llm=true로 설정하세요.' : 'report_id/missing_id/keyword 설정을 확인하세요.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let r;",
+                  "try { r = pm.response.json(); } catch (_) { r = null; }",
+                  "function check(name, fn) { pm.test(name, function () { if (!fn()) throw new Error(name); }); }",
+                  "function ok(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }",
+                  "function integer(v) { return Number.isSafeInteger(v) && v > 0; }",
+                  "function nonempty(v) { return typeof v === 'string' && v.trim().length > 0; }",
+                  "function sameSet(a,b) { return a.length === b.length && new Set(a).size === a.length && a.every(x => b.includes(x)); }",
+                  "const cats = [\"DAILY_WORK\", \"DATA_PROCESSING\", \"EXPERIMENT\", \"MEETING\", \"PROMPT\", \"RESEARCH_PLAN\"];",
+                  "const rid = Number(pm.variables.get('report_id'));",
+                  "const mid = Number(pm.variables.get('missing_id'));",
+                  "const keyword = String(pm.variables.get('keyword'));",
+                  "check('HTTP 200', () => pm.response.code === 200);",
+                  "check('공통 응답 계약', () => ok(r) && nonempty(r.request_id) && nonempty(r.answer) && Array.isArray(r.sources) && Number.isFinite(r.latency_ms) && r.latency_ms >= 0);",
+                  "check('출처 구조 및 본문 인용 일치', () => r.sources.every(s => integer(s.report_id) && s.source_id === 'RPT-'+s.report_id && typeof s.title === 'string' && cats.includes(s.category_code) && integer(s.revision)) && sameSet(r.sources.map(s => s.source_id), [...new Set(r.answer.match(/RPT-\\d+/g) || [])]));",
+                  "const required=[\"search_by_title\"];",
+                  "const expectedToolStatus=\"found\";",
+                  "check('Agent 응답 구조', () => Array.isArray(r.tool_trace) && Array.isArray(r.tool_results) && ok(r.validation));",
+                  "check('필수 Tool 검증 플래그', () => r.validation.required_tools_observed === true && r.validation.citations_match_context === true);",
+                  "check('필수 Tool 실행 및 허용 범위', () => required.every(n => r.tool_trace.some(t => t.tool === n && t.status === expectedToolStatus)) && r.tool_trace.every(t => required.includes(t.tool) && ['found','not_found','error'].includes(t.status) && nonempty(t.tool_call_id)));",
+                  "check('Tool Call ID 중복 없음 및 SQL 결과 대응', () => { const ids=r.tool_trace.map(t=>t.tool_call_id); return new Set(ids).size === ids.length && sameSet(r.tool_results.map(x=>x.tool_call_id),r.tool_trace.filter(t=>t.tool!=='rag_search').map(t=>t.tool_call_id)) && r.tool_results.every(x=>ok(x.data) && r.tool_trace.some(t=>t.tool_call_id===x.tool_call_id && t.tool===x.tool && t.status===x.data.status)); });",
+                  "check('업무 상태: completed',()=>r.status==='completed');",
+                  "check('SQL 전용 응답은 RAG 출처 없음',()=>r.sources.length===0);",
+                  "check('제목 검색어·정렬·최대 5건', () => r.tool_results.filter(x=>x.tool==='search_by_title').every(x=>{const d=x.data; return d.keyword===keyword && Array.isArray(d.rows) && d.rows.length<=5 && (d.status==='found' ? d.rows.length>0 : d.status==='not_found' && d.rows.length===0) && d.rows.every((row,i)=>integer(row.report_id) && typeof row.title==='string' && cats.includes(row.category_code) && (!i || row.report_id>d.rows[i-1].report_id));}));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "T04 | 상세 조회",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/agent/ask",
+            "description": "필수 Tool: get_report_detail / 기대 업무 상태: completed. 실제 모델 출력은 매 실행 달라질 수 있습니다. Test Results는 응답 계약 검사입니다.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"보고서 {{report_id}}번의 상세 정보를 알려줘.\",\n  \"category_code\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 실제 API 요청은 과금 가능성이 있습니다. Variables에서 true로 바꾼 경우만 전송.",
+                  "const allowed = String(pm.variables.get('allow_paid_llm')) === 'true';",
+                  "const rid = Number(pm.variables.get('report_id'));",
+                  "const mid = Number(pm.variables.get('missing_id'));",
+                  "const kw = String(pm.variables.get('keyword'));",
+                  "const valid = [rid,mid].every(v=>Number.isSafeInteger(v)&&v>0) && rid!==mid && kw.trim()===kw && Array.from(kw).length>=1 && Array.from(kw).length<=100 && !/[\"\\\\\\x00-\\x1f]/.test(kw) && !kw.includes('{{') && !kw.includes('}}');",
+                  "if (!allowed || !valid) {",
+                  "  console.warn(!allowed ? '실제 LLM 호출 차단: Variables에서 allow_paid_llm=true로 설정하세요.' : 'report_id/missing_id/keyword 설정을 확인하세요.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let r;",
+                  "try { r = pm.response.json(); } catch (_) { r = null; }",
+                  "function check(name, fn) { pm.test(name, function () { if (!fn()) throw new Error(name); }); }",
+                  "function ok(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }",
+                  "function integer(v) { return Number.isSafeInteger(v) && v > 0; }",
+                  "function nonempty(v) { return typeof v === 'string' && v.trim().length > 0; }",
+                  "function sameSet(a,b) { return a.length === b.length && new Set(a).size === a.length && a.every(x => b.includes(x)); }",
+                  "const cats = [\"DAILY_WORK\", \"DATA_PROCESSING\", \"EXPERIMENT\", \"MEETING\", \"PROMPT\", \"RESEARCH_PLAN\"];",
+                  "const rid = Number(pm.variables.get('report_id'));",
+                  "const mid = Number(pm.variables.get('missing_id'));",
+                  "const keyword = String(pm.variables.get('keyword'));",
+                  "check('HTTP 200', () => pm.response.code === 200);",
+                  "check('공통 응답 계약', () => ok(r) && nonempty(r.request_id) && nonempty(r.answer) && Array.isArray(r.sources) && Number.isFinite(r.latency_ms) && r.latency_ms >= 0);",
+                  "check('출처 구조 및 본문 인용 일치', () => r.sources.every(s => integer(s.report_id) && s.source_id === 'RPT-'+s.report_id && typeof s.title === 'string' && cats.includes(s.category_code) && integer(s.revision)) && sameSet(r.sources.map(s => s.source_id), [...new Set(r.answer.match(/RPT-\\d+/g) || [])]));",
+                  "const required=[\"get_report_detail\"];",
+                  "const expectedToolStatus=\"found\";",
+                  "check('Agent 응답 구조', () => Array.isArray(r.tool_trace) && Array.isArray(r.tool_results) && ok(r.validation));",
+                  "check('필수 Tool 검증 플래그', () => r.validation.required_tools_observed === true && r.validation.citations_match_context === true);",
+                  "check('필수 Tool 실행 및 허용 범위', () => required.every(n => r.tool_trace.some(t => t.tool === n && t.status === expectedToolStatus)) && r.tool_trace.every(t => required.includes(t.tool) && ['found','not_found','error'].includes(t.status) && nonempty(t.tool_call_id)));",
+                  "check('Tool Call ID 중복 없음 및 SQL 결과 대응', () => { const ids=r.tool_trace.map(t=>t.tool_call_id); return new Set(ids).size === ids.length && sameSet(r.tool_results.map(x=>x.tool_call_id),r.tool_trace.filter(t=>t.tool!=='rag_search').map(t=>t.tool_call_id)) && r.tool_results.every(x=>ok(x.data) && r.tool_trace.some(t=>t.tool_call_id===x.tool_call_id && t.tool===x.tool && t.status===x.data.status)); });",
+                  "check('업무 상태: completed',()=>r.status==='completed');",
+                  "check('SQL 전용 응답은 RAG 출처 없음',()=>r.sources.length===0);",
+                  "check('상세 조회 ID·본문 preview·잘림', () => r.tool_results.filter(x=>x.tool==='get_report_detail').every(x=>{ const d=x.data; return integer(d.report_id) && (d.status==='found' ? ok(d.row) && d.row.report_id===d.report_id && typeof d.row.title==='string' && cats.includes(d.row.category_code) && integer(d.row.revision) && typeof d.row.content_preview==='string' && Array.from(d.row.content_preview).length<=3000 && typeof d.row.truncated==='boolean' && (!d.row.truncated || Array.from(d.row.content_preview).length===3000) && r.answer.split('\\n\\n').includes(`보고서 ${d.report_id} 상세 정보: tool_results의 본문 preview 확인${d.row.truncated?' (잘림)':''}`) : d.status==='not_found' && d.row==null); }));",
+                  "check('요청 상세 ID',()=>r.tool_results.every(x=>x.data.report_id===rid));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "T05 | 유형별 등록 건수",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/agent/ask",
+            "description": "필수 Tool: count_reports_by_category / 기대 업무 상태: completed. 실제 모델 출력은 매 실행 달라질 수 있습니다. Test Results는 응답 계약 검사입니다.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"보고서 유형별 등록 건수를 알려줘.\",\n  \"category_code\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 실제 API 요청은 과금 가능성이 있습니다. Variables에서 true로 바꾼 경우만 전송.",
+                  "const allowed = String(pm.variables.get('allow_paid_llm')) === 'true';",
+                  "const rid = Number(pm.variables.get('report_id'));",
+                  "const mid = Number(pm.variables.get('missing_id'));",
+                  "const kw = String(pm.variables.get('keyword'));",
+                  "const valid = [rid,mid].every(v=>Number.isSafeInteger(v)&&v>0) && rid!==mid && kw.trim()===kw && Array.from(kw).length>=1 && Array.from(kw).length<=100 && !/[\"\\\\\\x00-\\x1f]/.test(kw) && !kw.includes('{{') && !kw.includes('}}');",
+                  "if (!allowed || !valid) {",
+                  "  console.warn(!allowed ? '실제 LLM 호출 차단: Variables에서 allow_paid_llm=true로 설정하세요.' : 'report_id/missing_id/keyword 설정을 확인하세요.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let r;",
+                  "try { r = pm.response.json(); } catch (_) { r = null; }",
+                  "function check(name, fn) { pm.test(name, function () { if (!fn()) throw new Error(name); }); }",
+                  "function ok(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }",
+                  "function integer(v) { return Number.isSafeInteger(v) && v > 0; }",
+                  "function nonempty(v) { return typeof v === 'string' && v.trim().length > 0; }",
+                  "function sameSet(a,b) { return a.length === b.length && new Set(a).size === a.length && a.every(x => b.includes(x)); }",
+                  "const cats = [\"DAILY_WORK\", \"DATA_PROCESSING\", \"EXPERIMENT\", \"MEETING\", \"PROMPT\", \"RESEARCH_PLAN\"];",
+                  "const rid = Number(pm.variables.get('report_id'));",
+                  "const mid = Number(pm.variables.get('missing_id'));",
+                  "const keyword = String(pm.variables.get('keyword'));",
+                  "check('HTTP 200', () => pm.response.code === 200);",
+                  "check('공통 응답 계약', () => ok(r) && nonempty(r.request_id) && nonempty(r.answer) && Array.isArray(r.sources) && Number.isFinite(r.latency_ms) && r.latency_ms >= 0);",
+                  "check('출처 구조 및 본문 인용 일치', () => r.sources.every(s => integer(s.report_id) && s.source_id === 'RPT-'+s.report_id && typeof s.title === 'string' && cats.includes(s.category_code) && integer(s.revision)) && sameSet(r.sources.map(s => s.source_id), [...new Set(r.answer.match(/RPT-\\d+/g) || [])]));",
+                  "const required=[\"count_reports_by_category\"];",
+                  "const expectedToolStatus=\"found\";",
+                  "check('Agent 응답 구조', () => Array.isArray(r.tool_trace) && Array.isArray(r.tool_results) && ok(r.validation));",
+                  "check('필수 Tool 검증 플래그', () => r.validation.required_tools_observed === true && r.validation.citations_match_context === true);",
+                  "check('필수 Tool 실행 및 허용 범위', () => required.every(n => r.tool_trace.some(t => t.tool === n && t.status === expectedToolStatus)) && r.tool_trace.every(t => required.includes(t.tool) && ['found','not_found','error'].includes(t.status) && nonempty(t.tool_call_id)));",
+                  "check('Tool Call ID 중복 없음 및 SQL 결과 대응', () => { const ids=r.tool_trace.map(t=>t.tool_call_id); return new Set(ids).size === ids.length && sameSet(r.tool_results.map(x=>x.tool_call_id),r.tool_trace.filter(t=>t.tool!=='rag_search').map(t=>t.tool_call_id)) && r.tool_results.every(x=>ok(x.data) && r.tool_trace.some(t=>t.tool_call_id===x.tool_call_id && t.tool===x.tool && t.status===x.data.status)); });",
+                  "check('업무 상태: completed',()=>r.status==='completed');",
+                  "check('SQL 전용 응답은 RAG 출처 없음',()=>r.sources.length===0);",
+                  "check('6개 유형 집계·0건 허용·응답 수치 일치', () => r.tool_results.filter(x=>x.tool==='count_reports_by_category').every(x=>x.data.status==='found' && Array.isArray(x.data.rows) && sameSet(x.data.rows.map(v=>v.category_code),cats) && x.data.rows.every(v=>Number.isSafeInteger(v.report_count) && v.report_count>=0 && r.answer.split('\\n\\n').includes(`${v.category_code}: ${v.report_count}건`))));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 Agent - 복합 요청 및 근거 부족",
+      "item": [
+        {
+          "name": "T06 | 제목 검색 → 첫 보고서 상세",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/agent/ask",
+            "description": "필수 Tool: search_by_title, get_report_detail / 기대 업무 상태: completed. 실제 모델 출력은 매 실행 달라질 수 있습니다. Test Results는 응답 계약 검사입니다.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"제목에 \\\"{{keyword}}\\\"가 들어간 보고서를 찾아서 첫 번째 보고서의 상세 내용을 알려줘.\",\n  \"category_code\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 실제 API 요청은 과금 가능성이 있습니다. Variables에서 true로 바꾼 경우만 전송.",
+                  "const allowed = String(pm.variables.get('allow_paid_llm')) === 'true';",
+                  "const rid = Number(pm.variables.get('report_id'));",
+                  "const mid = Number(pm.variables.get('missing_id'));",
+                  "const kw = String(pm.variables.get('keyword'));",
+                  "const valid = [rid,mid].every(v=>Number.isSafeInteger(v)&&v>0) && rid!==mid && kw.trim()===kw && Array.from(kw).length>=1 && Array.from(kw).length<=100 && !/[\"\\\\\\x00-\\x1f]/.test(kw) && !kw.includes('{{') && !kw.includes('}}');",
+                  "if (!allowed || !valid) {",
+                  "  console.warn(!allowed ? '실제 LLM 호출 차단: Variables에서 allow_paid_llm=true로 설정하세요.' : 'report_id/missing_id/keyword 설정을 확인하세요.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let r;",
+                  "try { r = pm.response.json(); } catch (_) { r = null; }",
+                  "function check(name, fn) { pm.test(name, function () { if (!fn()) throw new Error(name); }); }",
+                  "function ok(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }",
+                  "function integer(v) { return Number.isSafeInteger(v) && v > 0; }",
+                  "function nonempty(v) { return typeof v === 'string' && v.trim().length > 0; }",
+                  "function sameSet(a,b) { return a.length === b.length && new Set(a).size === a.length && a.every(x => b.includes(x)); }",
+                  "const cats = [\"DAILY_WORK\", \"DATA_PROCESSING\", \"EXPERIMENT\", \"MEETING\", \"PROMPT\", \"RESEARCH_PLAN\"];",
+                  "const rid = Number(pm.variables.get('report_id'));",
+                  "const mid = Number(pm.variables.get('missing_id'));",
+                  "const keyword = String(pm.variables.get('keyword'));",
+                  "check('HTTP 200', () => pm.response.code === 200);",
+                  "check('공통 응답 계약', () => ok(r) && nonempty(r.request_id) && nonempty(r.answer) && Array.isArray(r.sources) && Number.isFinite(r.latency_ms) && r.latency_ms >= 0);",
+                  "check('출처 구조 및 본문 인용 일치', () => r.sources.every(s => integer(s.report_id) && s.source_id === 'RPT-'+s.report_id && typeof s.title === 'string' && cats.includes(s.category_code) && integer(s.revision)) && sameSet(r.sources.map(s => s.source_id), [...new Set(r.answer.match(/RPT-\\d+/g) || [])]));",
+                  "const required=[\"search_by_title\", \"get_report_detail\"];",
+                  "const expectedToolStatus=\"found\";",
+                  "check('Agent 응답 구조', () => Array.isArray(r.tool_trace) && Array.isArray(r.tool_results) && ok(r.validation));",
+                  "check('필수 Tool 검증 플래그', () => r.validation.required_tools_observed === true && r.validation.citations_match_context === true);",
+                  "check('필수 Tool 실행 및 허용 범위', () => required.every(n => r.tool_trace.some(t => t.tool === n && t.status === expectedToolStatus)) && r.tool_trace.every(t => required.includes(t.tool) && ['found','not_found','error'].includes(t.status) && nonempty(t.tool_call_id)));",
+                  "check('Tool Call ID 중복 없음 및 SQL 결과 대응', () => { const ids=r.tool_trace.map(t=>t.tool_call_id); return new Set(ids).size === ids.length && sameSet(r.tool_results.map(x=>x.tool_call_id),r.tool_trace.filter(t=>t.tool!=='rag_search').map(t=>t.tool_call_id)) && r.tool_results.every(x=>ok(x.data) && r.tool_trace.some(t=>t.tool_call_id===x.tool_call_id && t.tool===x.tool && t.status===x.data.status)); });",
+                  "check('업무 상태: completed',()=>r.status==='completed');",
+                  "check('SQL 전용 응답은 RAG 출처 없음',()=>r.sources.length===0);",
+                  "check('제목 검색어·정렬·최대 5건', () => r.tool_results.filter(x=>x.tool==='search_by_title').every(x=>{const d=x.data; return d.keyword===keyword && Array.isArray(d.rows) && d.rows.length<=5 && (d.status==='found' ? d.rows.length>0 : d.status==='not_found' && d.rows.length===0) && d.rows.every((row,i)=>integer(row.report_id) && typeof row.title==='string' && cats.includes(row.category_code) && (!i || row.report_id>d.rows[i-1].report_id));}));",
+                  "check('상세 조회 ID·본문 preview·잘림', () => r.tool_results.filter(x=>x.tool==='get_report_detail').every(x=>{ const d=x.data; return integer(d.report_id) && (d.status==='found' ? ok(d.row) && d.row.report_id===d.report_id && typeof d.row.title==='string' && cats.includes(d.row.category_code) && integer(d.row.revision) && typeof d.row.content_preview==='string' && Array.from(d.row.content_preview).length<=3000 && typeof d.row.truncated==='boolean' && (!d.row.truncated || Array.from(d.row.content_preview).length===3000) && r.answer.split('\\n\\n').includes(`보고서 ${d.report_id} 상세 정보: tool_results의 본문 preview 확인${d.row.truncated?' (잘림)':''}`) : d.status==='not_found' && d.row==null); }));",
+                  "check('검색 첫 결과 → 상세 조회 ID 연결 및 응답 순서', () => { const ts=r.tool_results.filter(x=>x.tool==='search_by_title' && x.data.status==='found'); const ds=r.tool_results.filter(x=>x.tool==='get_report_detail'); if(!ts.length || !ds.length || !ts[0].data.rows.length) return false; const first=ts[0].data.rows[0].report_id; const pos=r.tool_trace.findIndex(t=>t.tool_call_id===ts[0].tool_call_id); return pos>=0 && ts.every(x=>x.data.rows[0].report_id===first) && ds.every(x=>x.data.report_id===first && r.tool_trace.findIndex(t=>t.tool_call_id===x.tool_call_id)>pos); });"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "T07 | 핵심 내용 + 상태",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/agent/ask",
+            "description": "필수 Tool: rag_search, lookup_status / 기대 업무 상태: completed. 실제 모델 출력은 매 실행 달라질 수 있습니다. Test Results는 응답 계약 검사입니다.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"보고서 {{report_id}}번의 핵심 내용과 현재 인덱싱 상태를 알려줘.\",\n  \"category_code\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 실제 API 요청은 과금 가능성이 있습니다. Variables에서 true로 바꾼 경우만 전송.",
+                  "const allowed = String(pm.variables.get('allow_paid_llm')) === 'true';",
+                  "const rid = Number(pm.variables.get('report_id'));",
+                  "const mid = Number(pm.variables.get('missing_id'));",
+                  "const kw = String(pm.variables.get('keyword'));",
+                  "const valid = [rid,mid].every(v=>Number.isSafeInteger(v)&&v>0) && rid!==mid && kw.trim()===kw && Array.from(kw).length>=1 && Array.from(kw).length<=100 && !/[\"\\\\\\x00-\\x1f]/.test(kw) && !kw.includes('{{') && !kw.includes('}}');",
+                  "if (!allowed || !valid) {",
+                  "  console.warn(!allowed ? '실제 LLM 호출 차단: Variables에서 allow_paid_llm=true로 설정하세요.' : 'report_id/missing_id/keyword 설정을 확인하세요.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let r;",
+                  "try { r = pm.response.json(); } catch (_) { r = null; }",
+                  "function check(name, fn) { pm.test(name, function () { if (!fn()) throw new Error(name); }); }",
+                  "function ok(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }",
+                  "function integer(v) { return Number.isSafeInteger(v) && v > 0; }",
+                  "function nonempty(v) { return typeof v === 'string' && v.trim().length > 0; }",
+                  "function sameSet(a,b) { return a.length === b.length && new Set(a).size === a.length && a.every(x => b.includes(x)); }",
+                  "const cats = [\"DAILY_WORK\", \"DATA_PROCESSING\", \"EXPERIMENT\", \"MEETING\", \"PROMPT\", \"RESEARCH_PLAN\"];",
+                  "const rid = Number(pm.variables.get('report_id'));",
+                  "const mid = Number(pm.variables.get('missing_id'));",
+                  "const keyword = String(pm.variables.get('keyword'));",
+                  "check('HTTP 200', () => pm.response.code === 200);",
+                  "check('공통 응답 계약', () => ok(r) && nonempty(r.request_id) && nonempty(r.answer) && Array.isArray(r.sources) && Number.isFinite(r.latency_ms) && r.latency_ms >= 0);",
+                  "check('출처 구조 및 본문 인용 일치', () => r.sources.every(s => integer(s.report_id) && s.source_id === 'RPT-'+s.report_id && typeof s.title === 'string' && cats.includes(s.category_code) && integer(s.revision)) && sameSet(r.sources.map(s => s.source_id), [...new Set(r.answer.match(/RPT-\\d+/g) || [])]));",
+                  "const required=[\"rag_search\", \"lookup_status\"];",
+                  "const expectedToolStatus=\"found\";",
+                  "check('Agent 응답 구조', () => Array.isArray(r.tool_trace) && Array.isArray(r.tool_results) && ok(r.validation));",
+                  "check('필수 Tool 검증 플래그', () => r.validation.required_tools_observed === true && r.validation.citations_match_context === true);",
+                  "check('필수 Tool 실행 및 허용 범위', () => required.every(n => r.tool_trace.some(t => t.tool === n && t.status === expectedToolStatus)) && r.tool_trace.every(t => required.includes(t.tool) && ['found','not_found','error'].includes(t.status) && nonempty(t.tool_call_id)));",
+                  "check('Tool Call ID 중복 없음 및 SQL 결과 대응', () => { const ids=r.tool_trace.map(t=>t.tool_call_id); return new Set(ids).size === ids.length && sameSet(r.tool_results.map(x=>x.tool_call_id),r.tool_trace.filter(t=>t.tool!=='rag_search').map(t=>t.tool_call_id)) && r.tool_results.every(x=>ok(x.data) && r.tool_trace.some(t=>t.tool_call_id===x.tool_call_id && t.tool===x.tool && t.status===x.data.status)); });",
+                  "check('업무 상태: completed',()=>r.status==='completed');",
+                  "check('요청 보고서만 인용',()=>r.sources.length===1 && r.sources[0].report_id===rid);",
+                  "check('상태 조회 대상 및 실제 결과 형식', () => r.tool_results.filter(x=>x.tool==='lookup_status').every(x=>{ const d=x.data; return d.report_id===rid && (d.status==='found' ? cats.includes(d.category_code) && ['pending','ready','failed'].includes(d.index_status) && integer(d.revision) && typeof d.embedding_fresh==='boolean' && r.answer.split('\\n\\n').includes(`보고서 ${d.report_id}: index_status=${d.index_status}, revision=${d.revision}, embedding_fresh=${d.embedding_fresh}`) : d.status==='not_found' && ['category_code','index_status','revision','embedding_fresh'].every(k=>d[k]==null)); }));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        },
+        {
+          "name": "T08 | 없는 보고서 상태 조회",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/agent/ask",
+            "description": "필수 Tool: lookup_status / 기대 업무 상태: insufficient_evidence. 실제 모델 출력은 매 실행 달라질 수 있습니다. Test Results는 응답 계약 검사입니다.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"보고서 {{missing_id}}번의 현재 인덱싱 상태를 알려줘.\",\n  \"category_code\": null\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// 실제 API 요청은 과금 가능성이 있습니다. Variables에서 true로 바꾼 경우만 전송.",
+                  "const allowed = String(pm.variables.get('allow_paid_llm')) === 'true';",
+                  "const rid = Number(pm.variables.get('report_id'));",
+                  "const mid = Number(pm.variables.get('missing_id'));",
+                  "const kw = String(pm.variables.get('keyword'));",
+                  "const valid = [rid,mid].every(v=>Number.isSafeInteger(v)&&v>0) && rid!==mid && kw.trim()===kw && Array.from(kw).length>=1 && Array.from(kw).length<=100 && !/[\"\\\\\\x00-\\x1f]/.test(kw) && !kw.includes('{{') && !kw.includes('}}');",
+                  "if (!allowed || !valid) {",
+                  "  console.warn(!allowed ? '실제 LLM 호출 차단: Variables에서 allow_paid_llm=true로 설정하세요.' : 'report_id/missing_id/keyword 설정을 확인하세요.');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "let r;",
+                  "try { r = pm.response.json(); } catch (_) { r = null; }",
+                  "function check(name, fn) { pm.test(name, function () { if (!fn()) throw new Error(name); }); }",
+                  "function ok(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }",
+                  "function integer(v) { return Number.isSafeInteger(v) && v > 0; }",
+                  "function nonempty(v) { return typeof v === 'string' && v.trim().length > 0; }",
+                  "function sameSet(a,b) { return a.length === b.length && new Set(a).size === a.length && a.every(x => b.includes(x)); }",
+                  "const cats = [\"DAILY_WORK\", \"DATA_PROCESSING\", \"EXPERIMENT\", \"MEETING\", \"PROMPT\", \"RESEARCH_PLAN\"];",
+                  "const rid = Number(pm.variables.get('report_id'));",
+                  "const mid = Number(pm.variables.get('missing_id'));",
+                  "const keyword = String(pm.variables.get('keyword'));",
+                  "check('HTTP 200', () => pm.response.code === 200);",
+                  "check('공통 응답 계약', () => ok(r) && nonempty(r.request_id) && nonempty(r.answer) && Array.isArray(r.sources) && Number.isFinite(r.latency_ms) && r.latency_ms >= 0);",
+                  "check('출처 구조 및 본문 인용 일치', () => r.sources.every(s => integer(s.report_id) && s.source_id === 'RPT-'+s.report_id && typeof s.title === 'string' && cats.includes(s.category_code) && integer(s.revision)) && sameSet(r.sources.map(s => s.source_id), [...new Set(r.answer.match(/RPT-\\d+/g) || [])]));",
+                  "const required=[\"lookup_status\"];",
+                  "const expectedToolStatus=\"not_found\";",
+                  "check('Agent 응답 구조', () => Array.isArray(r.tool_trace) && Array.isArray(r.tool_results) && ok(r.validation));",
+                  "check('필수 Tool 검증 플래그', () => r.validation.required_tools_observed === true && r.validation.citations_match_context === true);",
+                  "check('필수 Tool 실행 및 허용 범위', () => required.every(n => r.tool_trace.some(t => t.tool === n && t.status === expectedToolStatus)) && r.tool_trace.every(t => required.includes(t.tool) && ['found','not_found','error'].includes(t.status) && nonempty(t.tool_call_id)));",
+                  "check('Tool Call ID 중복 없음 및 SQL 결과 대응', () => { const ids=r.tool_trace.map(t=>t.tool_call_id); return new Set(ids).size === ids.length && sameSet(r.tool_results.map(x=>x.tool_call_id),r.tool_trace.filter(t=>t.tool!=='rag_search').map(t=>t.tool_call_id)) && r.tool_results.every(x=>ok(x.data) && r.tool_trace.some(t=>t.tool_call_id===x.tool_call_id && t.tool===x.tool && t.status===x.data.status)); });",
+                  "check('업무 상태: insufficient_evidence',()=>r.status==='insufficient_evidence');",
+                  "check('SQL 전용 응답은 RAG 출처 없음',()=>r.sources.length===0);",
+                  "check('부재 ID와 not_found 결과',()=>r.tool_results.every(x=>x.tool==='lookup_status' && x.data.report_id===mid && x.data.status==='not_found' && ['category_code','index_status','revision','embedding_fresh'].every(k=>x.data[k]==null)));"
+                ]
+              }
+            }
+          ],
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "report_id",
+      "value": "63",
+      "type": "string"
+    },
+    {
+      "key": "missing_id",
+      "value": "999999",
+      "type": "string"
+    },
+    {
+      "key": "keyword",
+      "value": "RAG",
+      "type": "string"
+    },
+    {
+      "key": "allow_paid_llm",
+      "value": "false",
+      "type": "string"
+    }
+  ]
+}
