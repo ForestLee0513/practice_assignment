@@ -7,7 +7,7 @@ from app.core.models import make_model
 import logging
 from app.services.errors import ServiceError,llm_error
 from app.services.metrics import Meter
-from app.services.validator import parse_answer,trace_from_messages,finalize
+from app.services.validator import trace_from_messages,finalize
 from app.tools.rag_tool import make_rag_tool
 from app.tools.db_tool import make_db_tool
 from app.tools.title_tool import make_title_search_tool
@@ -15,6 +15,8 @@ from app.tools.detail_tool import make_report_detail_tool
 from app.tools.count_tool import make_category_count_tool
 from app.schemas.agent import AskResponse
 from app.services.task import task_spec, RequestScope, task_report_ids
+from langchain.agents.structured_output import ProviderStrategy
+from app.schemas.agent import ModelAnswer
 
 SYSTEM = """기술보고서 업무 Agent. 등록된 Tool 중 Task에 필요한 Tool만 호출한다.
 rag_search: 의미 검색·내용 요약. lookup_status: 현재 인덱싱 상태. search_by_title: 제목에 포함된 명시 문자열.
@@ -43,16 +45,17 @@ class AgentService:
                 validation={'citations_match_context':True,'required_tools_observed':False},
                 latency_ms=float(meter.summary()['latency_ms'])).model_dump()
         # TODO D32-A04-04: 현재 요청의 Scope를 생성하세요.
-        scope = __todo__("UNIMPLEMENTED_D32-A04-04")
+        scope = RequestScope(spec, category)
         # 다섯 개 모두 등록. 모델이 호출을 제안하며 Scope는 허용 범위를 검사한다.
         tools = [make_rag_tool(self.rag_service,self.settings,question,scope,meter),
                  make_db_tool(self.repo,scope,meter),
                  # TODO D32-A04-01: 제목 검색 Tool Factory를 등록하세요.
-                 __todo__("UNIMPLEMENTED_D32-A04-01"),
+                 make_title_search_tool(self.repo, scope, meter),
                  # TODO D32-A04-02: 상세 조회 Tool Factory를 등록하세요.
-                 __todo__("UNIMPLEMENTED_D32-A04-02"),
+                 make_report_detail_tool(self.repo, scope, meter),
                  # TODO D32-A04-03: 집계 Tool Factory를 등록하세요.
-                 __todo__("UNIMPLEMENTED_D32-A04-03")]
+                 make_category_count_tool(self.repo, scope, meter),
+        ]
         @wrap_model_call
         def measure_model(request,handler):
             # 이전 모델 호출 라운드에서 반환된 ToolMessage와 Ledger를 검증한다.
@@ -74,7 +77,14 @@ class AgentService:
                     ModelCallLimitMiddleware(run_limit=self.settings.max_model_calls,exit_behavior="error"),measure_model]
         try:
 
-            agent=create_agent(model=self.model_factory(),tools=tools,checkpointer=False,system_prompt=SYSTEM+'\n권장 Context k='+str(self.settings.context_k),middleware=middleware)
+            agent=create_agent(
+                model=self.model_factory(),
+                tools=tools,
+                system_prompt=SYSTEM+'\n권장 Context k='+str(self.settings.context_k),
+                middleware=middleware,
+                response_format=ProviderStrategy(ModelAnswer, strict=True),
+                checkpointer=False,
+            )
             result=agent.invoke({'messages':[{'role':'user','content':question+'\n[검색 Category: '+str(category)+']'}]},
                 config={'recursion_limit':2*self.settings.max_model_calls+8})
 
@@ -92,5 +102,5 @@ class AgentService:
         traces,observed=trace_from_messages(messages,meter.ledger)
         if not messages or getattr(messages[-1],'type',None)!='ai' or getattr(messages[-1],'tool_calls',[]):
             raise ServiceError('TOOL_CONTRACT_ERROR','no_final_message')
-        answer=parse_answer(messages[-1].content)
+        answer = ModelAnswer.model_validate(result["structured_response"])
         return finalize(request_id,spec,answer,traces,observed,meter.summary()['latency_ms'],category)
