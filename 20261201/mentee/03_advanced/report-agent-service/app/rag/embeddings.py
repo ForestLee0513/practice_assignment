@@ -11,15 +11,15 @@ class E5:
         self.model=None
         self.lock=Lock()
     def encode(self, query, meter):
-        require_cuda()
+        device = require_cuda()
         try:
             with self.lock:
                 if self.model is None:
                     from sentence_transformers import SentenceTransformer
                     start=perf_counter()
-                    self.model=SentenceTransformer(self.settings.embedding_model,device='cuda:0')
+                    self.model=SentenceTransformer(self.settings.embedding_model,device=device)
                     meter.record('embedding_model_load',start)
-                if str(self.model.device) != 'cuda:0':
+                if not str(self.model.device).startswith(device):
                     raise ServiceError('GPU_UNAVAILABLE')
                 start=perf_counter()
 
