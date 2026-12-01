@@ -15,7 +15,7 @@ def make_title_search_tool(repo, scope, meter):
         return execute_sql_tool('search_by_title', {'keyword': keyword,
             'category_code': category_code, 'limit': limit}, tool_call_id, scope, meter,
             # TODO D32-A03-01: 제목 검색의 조회 상한을 전달하세요.
-            lambda a, cat: repo.search_by_title(a['keyword'], cat, __todo__("UNIMPLEMENTED_D32-A03-01")))
+            lambda a, cat: repo.search_by_title(a['keyword'], cat, category_code))
     search_by_title.handle_tool_error = True
     search_by_title.handle_validation_error = 'invalid_input'
     return search_by_title
