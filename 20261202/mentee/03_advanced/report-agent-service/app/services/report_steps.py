@@ -5,46 +5,47 @@ import hashlib
 def common_values(draft):
     # D33-B01: Pydantic에서 검증된 값을 SQL bind parameter로 변환한다.
     # TODO D33-B01: 위 설명에 맞춰 구현하세요.
-    raise NotImplementedError("D33-B01")
+    return {'title': draft.title, 'author': draft.author,
+            'content': draft.content, 'overview': draft.overview}
 
 
 def next_revision(revision):
     # D33-B02: 문서 내용 변경 시 현재 revision을 하나 증가시킨다.
     # TODO D33-B02: 위 설명에 맞춰 구현하세요.
-    raise NotImplementedError("D33-B02")
+    return revision + 1
 
 
 def passage_text(overview):
     # D33-B03: 검색 질문(query:)과 저장 문서(passage:)의 E5 prefix를 구분한다.
     # TODO D33-B03: 위 설명에 맞춰 구현하세요.
-    raise NotImplementedError("D33-B03")
+    return f"passage: {overview}"
 
 
 def page_offset(page, page_size):
     # D33-A01: 1부터 시작하는 페이지 번호를 SQL OFFSET으로 변환한다.
     # TODO D33-A01: 위 설명에 맞춰 구현하세요.
-    raise NotImplementedError("D33-A01")
+    return (page - 1) * page_size
 
 
 def overview_digest(overview):
     # D33-A02: 기존 FRESH의 PostgreSQL sha256(convert_to(...,'UTF8'))와 동일하다.
     # TODO D33-A02: 위 설명에 맞춰 구현하세요.
-    raise NotImplementedError("D33-A02")
+    return hashlib.sha256(overview.encode('utf-8')).hexdigest()
 
 
 def vector_literal(vector):
     # D33-A03: 값은 bind parameter로 전달한다. SQL 문자열에 직접 붙이지 않는다.
     # TODO D33-A03: 위 설명에 맞춰 구현하세요.
-    raise NotImplementedError("D33-A03")
+    return '[' + ','.join(str(float(x)) for x in vector) + ']'
 
 
 def same_document(before, after):
     # D33-H01: GPU 연산 중 다른 요청이 문서를 변경했는지 검증한다.
     # TODO D33-H01: 위 설명에 맞춰 구현하세요.
-    raise NotImplementedError("D33-H01")
+    return before['revision'] == after['revision'] and before['overview'] == after['overview']
 
 
 def next_prompt_version(active_version, changed):
     # D33-H02: 기존 Prompt 원문을 덮어쓰지 않고 변경된 경우에만 새 버전을 만든다.
     # TODO D33-H02: 위 설명에 맞춰 구현하세요.
-    raise NotImplementedError("D33-H02")
+    return active_version + 1 if changed else active_version
