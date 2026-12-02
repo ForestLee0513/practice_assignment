@@ -76,4 +76,4 @@ repository에서 DB 처리를 수행한 후 조회 요청이 필요한 경우, �
 - 도구/업무에 대해 다중의 Agent가 필요한 경우 상황에 따라 LangGraph를 사용하고, Orschestration을 통해 Agent간의 협업을 진행합니다.
 - Orschestration 서버를 별도로 가동할 때 통신하는 규약은 MCP입니다.
 - 운영체제 등의 환경 차이를 **최대한** 극복하기 위해 Docker를 활용합니다.
-- 관리해야 하는 Docker의 컨테이너가 많을 경우 상황에 따라 Kubernetis를 활용하기도 합니다.
+- 관리해야 하는 Docker의 컨테이너가 많을 경우 상황에 따라 Kubernetes를 활용하기도 합니다.
