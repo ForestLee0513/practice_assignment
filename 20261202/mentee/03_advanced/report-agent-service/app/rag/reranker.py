@@ -1,8 +1,8 @@
-"""B-07: 동일 후보의 순위만 CUDA Cross-Encoder로 변경한다."""
+"""B-07: 동일 후보의 순위만 GPU Cross-Encoder로 변경한다."""
 import math
 from threading import Lock
 from time import perf_counter
-from app.core.preflight import require_cuda
+from app.core.preflight import device_matches, require_cuda
 from app.services.errors import ServiceError
 
 class Reranker:
@@ -11,15 +11,15 @@ class Reranker:
     def rank(self,query,docs,meter):
         if not docs:
             return []
-        require_cuda()
+        device=require_cuda()
         try:
             with self.lock:
                 if self.model is None:
                     from sentence_transformers import CrossEncoder
                     start=perf_counter()
-                    self.model=CrossEncoder(self.settings.reranker_model,device='cuda:0',max_length=self.settings.rerank_max_length)
+                    self.model=CrossEncoder(self.settings.reranker_model,device=device,max_length=self.settings.rerank_max_length)
                     meter.record('reranker_model_load',start)
-                if str(self.model.model.device)!='cuda:0':
+                if not device_matches(self.model.model.device, device):
                     raise ServiceError('GPU_UNAVAILABLE')
                 start=perf_counter()
 

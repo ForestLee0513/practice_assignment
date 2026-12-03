@@ -2,7 +2,7 @@
 from threading import Lock
 from time import perf_counter
 import math
-from app.core.preflight import require_cuda
+from app.core.preflight import device_matches, require_cuda
 from app.services.errors import ServiceError
 from app.services.report_steps import passage_text
 
@@ -17,15 +17,15 @@ class E5:
         # 새 문서도 같은 E5 모델을 재사용. prefix만 다르다.
         return self._encode(passage_text(overview), meter, 'passage_embedding')
     def _encode(self, value, meter, stage):
-        require_cuda()
+        device=require_cuda()
         try:
             with self.lock:
                 if self.model is None:
                     from sentence_transformers import SentenceTransformer
                     start=perf_counter()
-                    self.model=SentenceTransformer(self.settings.embedding_model,device='cuda:0')
+                    self.model=SentenceTransformer(self.settings.embedding_model,device=device)
                     meter.record('embedding_model_load',start)
-                if str(self.model.device) != 'cuda:0':
+                if not device_matches(self.model.device, device):
                     raise ServiceError('GPU_UNAVAILABLE')
                 start=perf_counter()
 

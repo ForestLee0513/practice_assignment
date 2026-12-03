@@ -10,7 +10,7 @@ class Retriever:
         self.repo=repo; self.embedder=embedder
     def search(self, query, category_code, top_k, meter, exact_ids=None):
         ids=sorted(explicit_ids(query) if exact_ids is None else exact_ids)
-        # 실제 E5는 cuda:0에서 query prefix와 정규화를 사용하여 384차원 Vector를 만든다.
+        # E5는 선택된 GPU에서 query prefix와 정규화를 사용하여 384차원 Vector를 만든다.
         vector=self.embedder.encode(query,meter)
         start=perf_counter()
         rows=[]
