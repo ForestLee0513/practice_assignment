@@ -1,4 +1,4 @@
-"""일반 업무 Service. LLM은 호출하지 않고, 임베딩에만 기존 CUDA E5를 사용한다."""
+"""일반 업무 Service. LLM은 호출하지 않고, 임베딩에만 GPU E5를 사용한다."""
 from pathlib import Path
 from threading import Lock
 from uuid import uuid4

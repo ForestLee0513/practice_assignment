@@ -1,4 +1,4 @@
-"""기존 CUDA venv와 DB/LLM 설정을 확인한다. 유료 호출 없음."""
+"""기존 GPU venv와 DB/LLM 설정을 확인한다. 유료 호출 없음."""
 import importlib.metadata as md
 import sys
 from app.core.settings import load_settings
@@ -29,7 +29,7 @@ def inspect_environment():
         from langchain_openai import ChatOpenAI
     except Exception as exc:
         from app.services.errors import ServiceError
-        print('SDK import 실패:', type(exc).__name__, '기존 CUDA venv 및 패키지 호환성을 확인하세요.')
+        print('SDK import 실패:', type(exc).__name__, '기존 GPU venv 및 패키지 호환성을 확인하세요.')
         raise ServiceError('CONFIG_INVALID','sdk_import_failed') from None
     import torch
     settings = load_settings()
@@ -37,8 +37,9 @@ def inspect_environment():
     db = Database(settings)
     try:
         health = preflight(settings, Repository(db))
+        gpu_name=torch.cuda.get_device_name(0) if gpu.startswith('cuda') else 'Apple Metal (MPS)'
         return {'mode':'live_preflight_no_llm','python':sys.version.split()[0], 'python_executable':sys.executable,
-                'packages':versions,'cuda':torch.version.cuda,'gpu':gpu,'gpu_name':torch.cuda.get_device_name(0),
+                'packages':versions,'cuda':torch.version.cuda,'gpu':gpu,'gpu_name':gpu_name,
                 'llm_configured':settings.llm_configured,'health':health}
     finally: db.close()
 
