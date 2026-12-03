@@ -1,11 +1,25 @@
-"""B-02: /health는 설정 및 CUDA/DB 준비 확인이며 유료 모델 호출이 아니다."""
+"""B-02: /health는 설정 및 GPU/DB 준비 확인이며 유료 모델 호출이 아니다."""
 from app.services.errors import ServiceError
 
 def require_cuda():
     import torch
-    if not torch.cuda.is_available() or torch.cuda.device_count() < 1:
-        raise ServiceError('GPU_UNAVAILABLE')
-    return 'cuda:0'
+
+    if torch.cuda.is_available():
+        return 'cuda:0'
+    if getattr(getattr(torch.backends, 'mps', None), 'is_available', lambda: False)():
+        return 'mps'
+
+    raise ServiceError('GPU_UNAVAILABLE')
+
+
+def device_matches(actual, expected):
+    actual = str(actual)
+    # PyTorch/SentenceTransformers may expose Apple Silicon as either `mps`
+    # or `mps:0`; both refer to the single MPS device.
+    if expected == 'mps':
+        return actual == 'mps' or actual.startswith('mps:')
+    return actual == expected
+
 
 def preflight(settings, repo):
 
