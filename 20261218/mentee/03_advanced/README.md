@@ -1,5 +1,7 @@
 # Day 01 · Advanced · 수강생용
 
+Git Bash에서 이 난이도 폴더를 기준으로 실행합니다. [기본 설치 안내](../README.md) · [선택 API 설정 안내](02_api_collection/README.md)
+
 2026년 12월 18일 금요일　|　필수 15개 · 선택 7개
 
 과제 번호를 검색하고 BEGIN과 END 사이의 `raise NotImplementedError(...)` 한 줄을 지우세요. 같은 들여쓰기로 필요한 코드를 작성합니다. 두 경계 주석은 남기고 저장하세요.
@@ -8,20 +10,20 @@
 
 모든 명령은 현재 난이도 `03_advanced` 폴더에서 실행합니다. 공통 데이터의 위치를 유지하세요. 같은 단계의 앞 교시 결과만 사용하며 다른 난이도 폴더는 필요하지 않습니다.
 
-```powershell
+```bash
 python check.py --list
 ```
 
 | 교시 | 내용 | 필수 | 선택 |
 |---|---|---|---|
-| 1 | [원천 탐색과 수집 계획](01_data_exploration/README.md) | A01 · A02 · A03 | A04 · A05 |
-| 2 | [공개 API 요청과 응답 검증](02_api_collection/README.md) | AT01 · AW01 · AW02 · AU01 · AU02 | AG01 · AP01 · AP02 |
-| 3 | [HTML 원천과 링크 추출](03_web_collection/README.md) | AH01 · AH02 · AH03 | AF01 · AC01 |
-| 4 | [수집 통합과 결과 검증](04_collection_pipeline/README.md) | AR01 · AR02 · AR03 · AV01 | 없음 |
+| 1 | [원천 탐색과 수집 계획](01_data_exploration/README.md) | 20261218-A-01-01 · 20261218-A-01-02 · 20261218-A-01-03 | 20261218-A-01-04 · 20261218-A-01-05 |
+| 2 | [공개 API 요청과 응답 검증](02_api_collection/README.md) | 20261218-A-02-01 · 20261218-A-02-02 · 20261218-A-02-03 · 20261218-A-02-04 · 20261218-A-02-05 | 20261218-A-02-06 · 20261218-A-02-07 · 20261218-A-02-08 |
+| 3 | [HTML 원천과 링크 추출](03_web_collection/README.md) | 20261218-A-03-01 · 20261218-A-03-02 · 20261218-A-03-03 | 20261218-A-03-04 · 20261218-A-03-05 |
+| 4 | [수집 통합과 결과 검증](04_collection_pipeline/README.md) | 20261218-A-04-01 · 20261218-A-04-02 · 20261218-A-04-03 · 20261218-A-04-04 | 없음 |
 
 필수 번호를 먼저 마치고 `python check.py 교시번호`로 검사합니다. 번호 없이 실행하면 필수만, `--all`을 붙이면 선택까지 모두 검사합니다. 검사에는 외부 접속이 필요 없습니다. 검사 후 실제 실습 명령을 실행하여 본인의 결과를 남기세요.
 
-**심화 공통 모듈**　2교시는 `common/utils/http_policy.py`의 AT01부터 시작합니다. 4교시는 `common/utils/validation.py`의 AV01까지 완료하세요. 날씨와 지진은 `02_api_collection/02_weather.py`와 `02_api_collection/02_api_collection.py`, 웹은 `03_web_collection/03_web_scraping.py`에서 처리합니다.
+**심화 공통 모듈**　2교시는 `common/utils/http_policy.py`의 20261218-A-02-01부터 시작합니다. 4교시는 `common/utils/validation.py`의 20261218-A-04-04까지 완료하세요. 날씨와 지진은 `02_api_collection/02_weather.py`와 `02_api_collection/02_api_collection.py`, 웹은 `03_web_collection/03_web_scraping.py`에서 처리합니다.
 
 ## 1교시 · 원천 탐색과 수집 계획
 
@@ -29,37 +31,39 @@ python check.py --list
 
 | 구분 | 번호 | 난이도 폴더 기준 위치 | 작성 목표 |
 |---|---|---|---|
-| 필수 | A01 | `01_data_exploration/01_data_source.py` | Iris 측정값을 표로 읽기 |
-| 필수 | A02 | `01_data_exploration/01_data_source.py` | GeoJSON에서 지리 객체 목록 반환하기 |
-| 필수 | A03 | `01_data_exploration/01_data_source.py` | 이미지 크기와 중앙 픽셀 기록하기 |
-| 선택 | A04 | `01_data_exploration/inspect_extra.py` | Excel 시트 목록과 XML 루트 확인하기 |
-| 선택 | A05 | `01_data_exploration/inspect_extra.py` | 원천별 크기와 해시를 카탈로그에 기록하기 |
+| 필수 | 20261218-A-01-01 | `01_data_exploration/01_data_source.py` | Iris 측정값을 표로 읽기 |
+| 필수 | 20261218-A-01-02 | `01_data_exploration/01_data_source.py` | GeoJSON에서 지리 객체 목록 반환하기 |
+| 필수 | 20261218-A-01-03 | `01_data_exploration/01_data_source.py` | 이미지 크기와 중앙 픽셀 기록하기 |
+| 선택 | 20261218-A-01-04 | `01_data_exploration/inspect_extra.py` | Excel 시트 목록과 XML 루트 확인하기 |
+| 선택 | 20261218-A-01-05 | `01_data_exploration/inspect_extra.py` | 원천별 크기와 해시를 카탈로그에 기록하기 |
 
 ### 필수 실행
 
 위 필수 구간을 저장한 뒤 동작을 먼저 검사하세요.
 
-```powershell
+```bash
 python check.py 1
 ```
 
-계획서와 출처 검토서를 연 뒤 수집 목적과 원천별 이용 조건을 기록합니다. 실제 파일 세 개를 열어 구조를 확인합니다.
+계획서와 출처 검토서를 연 뒤 수집 목적과 원천별 이용 조건을 기록합니다. Iris, 도시 지점 GeoJSON, 고양이 사진과 Dry Bean 통합 문서의 구조를 확인합니다.
 
-```powershell
+```bash
 python 01_data_exploration/01_data_source.py
 ```
 
-`01_data_exploration/outputs/inspect_*/inspection.json`에서 Iris 150행·5열, 지리 객체 58건, 사진 451×300과 3채널을 확인합니다. GeoJSON은 선거구 예시입니다. 2교시 지진 관측 파일과 구별하세요. `reports/data_collection_plan.md`의 계획과 `common/config.py`의 설정이 일치해야 합니다. 공식 URL이 있는 추가 데이터 후보 1개를 조사하고 `reports/source_review.md`와 `reports/dataset_catalog.csv`에 기록하세요.
+**추가 원천 확인**　같은 명령이 Dry Bean도 읽습니다. `dry_bean`에서 `rows`, `feature_count`, `class_counts`의 품종 수를 확인하고 `reports/dataset_catalog.csv`의 `dry_bean` 행에 원본 출처, 작업 복사본 경로, 바이트 수, SHA-256과 중복 검토 결과를 기록하세요. `data/raw/files/Dry_Bean_Dataset.xlsx`를 12/21까지 보관합니다. `Citation_Request`는 인용 안내이므로 건수에서 제외합니다.
+
+`01_data_exploration/outputs/inspect_*/inspection.json`에서 Iris 150행·5열, 지리 객체 58건, 사진 451×300과 3채널을 확인합니다. GeoJSON은 도시 좌표 예시입니다. 2교시 지진 관측 파일과 구별하세요. `reports/data_collection_plan.md`의 계획과 `common/config.py`의 설정이 일치해야 합니다. 공식 URL이 있는 추가 데이터 후보 1개를 조사하고 `reports/source_review.md`와 `reports/dataset_catalog.csv`에 기록하세요.
 
 ### 선택 실습과 제공 예제
 
-```powershell
+```bash
 python check.py 1 --extra
 ```
 
 기본 실행과 별도입니다. Excel·XML·신호를 확인하려는 경우에만 실행합니다.
 
-```powershell
+```bash
 python 01_data_exploration/inspect_extra.py
 ```
 
@@ -67,26 +71,28 @@ python 01_data_exploration/inspect_extra.py
 
 ## 2교시 · 공개 API 요청과 응답 검증
 
+**Git Bash · 필수 실습은 설정 없이 진행합니다.** `.env`가 없거나 네 줄이 모두 비어 있어도 지진·날씨 과제와 모의 검사를 진행할 수 있습니다. [선택 API 발급과 설정 방법](02_api_collection/README.md)을 확인하세요.
+
 강의 19~28쪽 · 실습 30분
 
 | 구분 | 번호 | 난이도 폴더 기준 위치 | 작성 목표 |
 |---|---|---|---|
-| 필수 | AT01 | `common/utils/http_policy.py` | 일시적인 응답만 재시도 대상으로 구분하기 |
-| 필수 | AW01 | `02_api_collection/02_weather.py` | 날씨 요청을 공통 재시도 함수에 맡기기 |
-| 필수 | AW02 | `02_api_collection/02_weather.py` | 같은 시각의 기온과 강수량 배열 준비하기 |
-| 필수 | AU01 | `02_api_collection/02_api_collection.py` | 지진 요청을 공통 재시도 함수에 맡기기 |
-| 필수 | AU02 | `02_api_collection/02_api_collection.py` | 지진 이벤트 목록을 다음 반복문에 연결하기 |
-| 선택 | AG01 | `02_api_collection/02_geocoding.py` | 도시 검색 결과를 네 열로 정리하기 |
-| 선택 | AP01 | `02_api_collection/02_pagination.py` | 페이지별 조회 조건을 독립적으로 만들기 |
-| 선택 | AP02 | `02_api_collection/02_pagination.py` | 페이지 경계에서 중복된 미리보기 행 제거하기 |
+| 필수 | 20261218-A-02-01 | `common/utils/http_policy.py` | 일시적인 응답만 재시도 대상으로 구분하기 |
+| 필수 | 20261218-A-02-02 | `02_api_collection/02_api_collection.py` | 지진 요청을 공통 재시도 함수에 맡기기 |
+| 필수 | 20261218-A-02-03 | `02_api_collection/02_api_collection.py` | 지진 이벤트 목록을 다음 반복문에 연결하기 |
+| 필수 | 20261218-A-02-04 | `02_api_collection/02_weather.py` | 날씨 요청을 공통 재시도 함수에 맡기기 |
+| 필수 | 20261218-A-02-05 | `02_api_collection/02_weather.py` | 같은 시각의 기온과 강수량 배열 준비하기 |
+| 선택 | 20261218-A-02-06 | `02_api_collection/02_geocoding.py` | 도시 검색 결과를 네 열로 정리하기 |
+| 선택 | 20261218-A-02-07 | `02_api_collection/02_pagination.py` | 페이지별 조회 조건을 독립적으로 만들기 |
+| 선택 | 20261218-A-02-08 | `02_api_collection/02_pagination.py` | 페이지 경계에서 중복된 미리보기 행 제거하기 |
 
-**공통 폴더**　AT01을 먼저 작성하세요. 날씨와 지진이 같은 재시도 함수를 사용합니다.
+**공통 폴더**　20261218-A-02-01을 먼저 작성하세요. 날씨와 지진이 같은 재시도 함수를 사용합니다.
 
 ### 필수 실행
 
 위 필수 구간을 저장한 뒤 동작을 먼저 검사하세요.
 
-```powershell
+```bash
 python check.py 2
 ```
 
@@ -94,21 +100,21 @@ python check.py 2
 
 **live**　출처·사용 조건과 조직의 접근 허용 범위를 확인한 경우에만 각각 한 번 실행하세요.
 
-```powershell
+```bash
 python 02_api_collection/02_weather.py --mode live
 python 02_api_collection/02_api_collection.py --mode live
 ```
 
 **snapshot**　강사가 제공한 실제 캡처와 해당 메타데이터가 있을 때만 실행하세요. 기본 ZIP에는 API 캡처가 없습니다.
 
-```powershell
+```bash
 python 02_api_collection/02_weather.py --mode snapshot
 python 02_api_collection/02_api_collection.py --mode snapshot
 ```
 
 **offline**　외부 접속과 실제 캡처를 모두 쓸 수 없을 때 미실행 기록을 남깁니다.
 
-```powershell
+```bash
 python 02_api_collection/02_weather.py --mode offline
 python 02_api_collection/02_api_collection.py --mode offline
 ```
@@ -121,16 +127,16 @@ python 02_api_collection/02_api_collection.py --mode offline
 
 ### 선택 실습과 제공 예제
 
-```powershell
+```bash
 python check.py 2 --extra
 ```
 
 아래 선택 명령은 해당 출처에 대한 이용 조건을 확인한 뒤에만 실행합니다.
 
 - `python 02_api_collection/02_geocoding.py --mode live` : 도시명으로 좌표 조회 (1회).
-- `python 02_api_collection/02_pagination.py --mode live` : NYC 311 최대 2페이지, 원천 페이지와 결합 CSV 분리. 외부 접근이 안 되면 `--mode offline`로 미실행 기록.
-- SEC 선택: PowerShell에서 `$env:SEC_CONTACT_EMAIL="본인 연락처"` 후 `python 02_api_collection/02_sec.py --mode live`. 재공시된 값은 기간별 중복 가능.
-- NAVER 선택: `$env:NAVER_CLIENT_ID="발급값"`, `$env:NAVER_CLIENT_SECRET="발급값"` 후 `python 02_api_collection/optional/02_naver_local.py`. 검색결과 저장/캡처/학습 금지, 실제 서비스 이용조건 준수.
+- `python 02_api_collection/02_pagination.py --mode live` : 공개 조회에서 `SOCRATA_APP_TOKEN`은 선택입니다. NYC 311 최대 2페이지, 원천 페이지와 결합 CSV 분리. 외부 접근이 안 되면 `--mode offline`로 미실행 기록.
+- SEC 기업 공시 선택 실습은 `SEC_CONTACT_EMAIL`을 설정한 뒤 `python 02_api_collection/02_sec.py --mode live`로 실행하세요. 재공시로 기간별 값이 중복될 수 있습니다.
+- NAVER 지역 검색 선택 실습은 같은 앱에서 발급한 `NAVER_CLIENT_ID`와 `NAVER_CLIENT_SECRET`을 설정한 뒤 `python 02_api_collection/optional/02_naver_local.py`로 실행하세요. 이 수업에서는 조회만 합니다.
 
 ## 3교시 · HTML 원천과 링크 추출
 
@@ -138,27 +144,27 @@ python check.py 2 --extra
 
 | 구분 | 번호 | 난이도 폴더 기준 위치 | 작성 목표 |
 |---|---|---|---|
-| 필수 | AH01 | `03_web_collection/03_web_scraping.py` | 본문에서 첫 번째 제목 요소 찾기 |
-| 필수 | AH02 | `03_web_collection/03_web_scraping.py` | 주소가 있는 링크를 문서 순서대로 추출하기 |
-| 필수 | AH03 | `03_web_collection/03_web_scraping.py` | 상대 링크와 문서 요약 필드 추가하기 |
-| 선택 | AF01 | `03_web_collection/download_file.py` | 파일 응답을 받아 ZIP 검사에 넘기기 |
-| 선택 | AC01 | `03_web_collection/fetch_allowed_html.py` | 웹 수집 후보의 주소를 정규화하기 |
+| 필수 | 20261218-A-03-01 | `03_web_collection/03_web_scraping.py` | 본문에서 첫 번째 제목 요소 찾기 |
+| 필수 | 20261218-A-03-02 | `03_web_collection/03_web_scraping.py` | 주소가 있는 링크를 문서 순서대로 추출하기 |
+| 필수 | 20261218-A-03-03 | `03_web_collection/03_web_scraping.py` | 상대 링크와 문서 요약 필드 추가하기 |
+| 선택 | 20261218-A-03-04 | `03_web_collection/download_file.py` | 파일 응답을 받아 ZIP 검사에 넘기기 |
+| 선택 | 20261218-A-03-05 | `03_web_collection/fetch_allowed_html.py` | 웹 수집 후보의 주소를 정규화하기 |
 
 ### 필수 실행
 
 위 필수 구간을 저장한 뒤 동작을 먼저 검사하세요.
 
-```powershell
+```bash
 python check.py 3
 ```
 
-```powershell
+```bash
 python 03_web_collection/03_web_scraping.py
 ```
 
 제공된 nginx 기본 HTML은 실제 배포 파일입니다. USGS 웹 응답은 아니며 로컬 HTML Parsing 실습에 사용합니다. `03_web_collection/outputs/web_*/raw/web_raw.html`과 `extracted.json`을 비교합니다. 브라우저로 접근이 허용된 경우 강사가 검토한 실제 USGS 페이지를 브라우저에서 HTML 파일로 저장한 후, 실제 저장 시각을 입력하여 등록합니다.
-```powershell
-python 03_web_collection/register_html.py "C:\workspace\usgs_api_docs.html" --acquired-at "실제 ISO8601 시각(+09:00)" --approved
+```bash
+python 03_web_collection/register_html.py "C:/workspace/usgs_api_docs.html" --acquired-at "실제 ISO8601 시각(+09:00)" --approved
 python 03_web_collection/03_web_scraping.py --html usgs
 ```
 
@@ -168,7 +174,7 @@ python 03_web_collection/03_web_scraping.py --html usgs
 
 ### 선택 실습과 제공 예제
 
-```powershell
+```bash
 python check.py 3 --extra
 ```
 
@@ -187,22 +193,22 @@ python check.py 3 --extra
 
 | 구분 | 번호 | 난이도 폴더 기준 위치 | 작성 목표 |
 |---|---|---|---|
-| 필수 | AR01 | `04_collection_pipeline/collector.py` | 소스별 요청과 해석 함수를 공통 수집기에 연결하기 |
-| 필수 | AR02 | `04_collection_pipeline/run_collection.py` | 날씨와 지진의 처리 기록을 차례로 누적하기 |
-| 필수 | AR03 | `04_collection_pipeline/run_collection.py` | 수집 기록을 실행별 Manifest로 저장하기 |
-| 필수 | AV01 | `common/utils/validation.py` | 원천 파일 내용과 기록된 SHA-256 비교하기 |
+| 필수 | 20261218-A-04-01 | `04_collection_pipeline/collector.py` | 소스별 요청과 해석 함수를 공통 수집기에 연결하기 |
+| 필수 | 20261218-A-04-02 | `04_collection_pipeline/run_collection.py` | 날씨와 지진의 처리 기록을 차례로 누적하기 |
+| 필수 | 20261218-A-04-03 | `04_collection_pipeline/run_collection.py` | 수집 기록을 실행별 Manifest로 저장하기 |
+| 필수 | 20261218-A-04-04 | `common/utils/validation.py` | 원천 파일 내용과 기록된 SHA-256 비교하기 |
 
-**공통 폴더**　AR01~AR03에 이어 AV01도 작성합니다. 실행 후 integrity_checks.json에서 소스별 무결성을 확인합니다.
+**공통 폴더**　20261218-A-04-01~20261218-A-04-03에 이어 20261218-A-04-04도 작성합니다. 실행 후 integrity_checks.json에서 소스별 무결성을 확인합니다.
 
 ### 필수 실행
 
 4교시 검사는 재사용하는 2·3교시 필수 구간도 함께 점검합니다.
 
-```powershell
+```bash
 python check.py 4
 ```
 
-```powershell
+```bash
 python 04_collection_pipeline/run_collection.py --mode reuse
 python 04_collection_pipeline/verify_outputs.py
 ```
@@ -240,14 +246,14 @@ python 04_collection_pipeline/verify_outputs.py
 `python check.py --extra`는 선택 실습만 검사합니다. `python check.py 1 --extra`처럼 교시 번호를 붙이면 해당 교시의 선택만 검사합니다.
 
 ## 선택 데이터 시각화
-`python 01_data_exploration/view_data.py eeg`, `python 01_data_exploration/view_data.py mri`, `python 01_data_exploration/view_data.py dicom`, `python 01_data_exploration/view_data.py excel`, `python 01_data_exploration/view_data.py pdf`, `python 01_data_exploration/view_data.py video` 중 필요한 형식만 실행. 선택 requirements 필요. MRI DICOM은 파생 SC이며 임상 CT 아님; MP4는 출처 미확인 형식 시연용. ECG 실제 원본은 공통 데이터 확보 안내 참고.
+배포 예제는 `python 01_data_exploration/view_data.py signal`로 확인합니다. 마지막 인자를 `phantom`, `sc`, `video`, `excel`, `pdf`로 바꿔 각 파일을 확인하세요. 별도 설치 예제는 `diabetes`, `eeg`, `mri`, `dicom`으로 실행하며 결과를 제출하지 않습니다. 선택 패키지는 `python -m pip install -r ../requirements_optional.txt`로 설치합니다.
 
 ## 직접 확보 데이터 사용 (공통 데이터 대체 가능)
 1. 공식 출처·이용조건·수집 시각을 확인하여 `reports/source_review.md`와 수집 계획서에 기록합니다. 개인 식별 정보/비밀값은 포함하지 않습니다.
 2. `python 01_data_exploration/register_data.py --help`로 등록 방법을 확인합니다. 실제 파일 경로, 고유 ID, 공식 URL, 이용조건, 실제 취득 시각(시간대 포함), `--approved`를 지정합니다. Windows의 공백이 있는 경로는 큰따옴표로 감쌉니다.
    등록 명령 형식(아래 대문자 값은 실제 정보로 바꿉니다):
-   ```powershell
-   python 01_data_exploration/register_data.py "C:\workspace\MY_DATA.csv" --id my_csv --source-url "OFFICIAL_URL" --license "REVIEWED_TERMS" --acquired-at "ACTUAL_ISO8601_TIMESTAMP" --approved
+   ```bash
+   python 01_data_exploration/register_data.py "C:/workspace/MY_DATA.csv" --id my_csv --source-url "OFFICIAL_URL" --license "REVIEWED_TERMS" --acquired-at "ACTUAL_ISO8601_TIMESTAMP" --approved
    ```
 3. CSV는 기본 UTF-8(또는 BOM), 쉼표, 첫 행 헤더입니다. 필요하면 `--encoding cp949`, `--delimiter ";"`, `--no-header`를 지정합니다. JSON 배열이 중첩되면 `--records-key data.items`처럼 배열 경로를 지정합니다. 확장자와 형식이 다른 경우 `--format`을 명시합니다.
 4. `python 01_data_exploration/01_data_source.py --own my_csv my_json my_image`처럼 **실제로 등록한 ID**를 지정합니다. 등록된 ID만 실행하면 강사 제공 파일을 읽지 않습니다. 한 개 ID만 선택해도 됩니다. 수강생은 먼저 핵심 TODO를 완성하고 직접 확보 데이터로 확장합니다.
@@ -255,4 +261,8 @@ python 04_collection_pipeline/verify_outputs.py
 6. `python 04_collection_pipeline/run_collection.py --mode reuse --dataset-id my_csv --html own --html-id my_html`로 자신이 확보한 파일·HTML을 선택합니다. `--mode offline`이면 API는 미실행으로 기록됩니다. 실제 등록된 ID로 바꾸세요. API의 요청 조건은 `common/config.py`에서 변경하며 계획서와 일치시킵니다.
 7. 원천은 `data/raw/own/<ID>/original.*`와 `source.json`에 보존합니다. 같은 ID 재등록은 금지됩니다. 카탈로그에는 출처·파일 위치·해시·형식·검증 상태를 기록합니다.
 
-CSV/JSON/이미지/XLSX/XML/HTML은 구조를 해석합니다. PDF·DICOM·신호·동영상·압축 파일은 이 등록 도구에서 원천/파일 정보만 검사(파일 단위 count)하며 자세한 디코딩·품질관리는 후속 수업 범위입니다. 기존 `view_data.py`는 강사 제공 예제 시각화 전용입니다. `inspection_scope`, `count_unit`을 확인하고 파일 수와 행 수를 혼동하지 않습니다. 단일 JSON 객체는 records-key가 없으면 파일 1개로 기록됩니다. 공통 데이터셋은 읽기 전용 참조이며 원천이 실제로 없는 경우 등록된 파일로 대체합니다.
+CSV/JSON/이미지/XLSX/XML/HTML은 구조를 해석합니다. PDF·DICOM·신호·동영상·압축 파일은 이 등록 도구에서 원천/파일 정보만 검사(파일 단위 count)하며 자세한 디코딩·품질관리는 후속 수업 범위입니다. 기존 `view_data.py`는 배포본과 설치 패키지의 선택 예제를 구분합니다. `inspection_scope`, `count_unit`을 확인하고 파일 수와 행 수를 혼동하지 않습니다. 단일 JSON 객체는 records-key가 없으면 파일 1개로 기록됩니다. 공통 데이터셋은 읽기 전용 참조이며 원천이 실제로 없는 경우 등록된 파일로 대체합니다.
+
+### 12/21에 넘길 파일 구분
+
+이번 파이프라인은 날씨·지진·HTML·Iris 네 출처를 검증합니다. Dry Bean은 1교시에 확인한 원본과 `inspection.json`을 별도로 보관합니다. 수집 결과보고서에서도 두 검증 범위를 구분하고 4교시 Manifest에 Dry Bean을 임의로 추가하지 마세요.

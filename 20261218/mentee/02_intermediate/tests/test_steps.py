@@ -59,7 +59,22 @@ class Required(unittest.TestCase):
 
 
 class Step1(unittest.TestCase):
-    def test_I01_csv(self):
+    def test_dry_bean_original_and_counts(self):
+        """1교시 제공 코드도 원천 보존과 중복 계산을 함께 검사합니다."""
+        app = module("common.dry_bean")
+        with tempfile.TemporaryDirectory() as tmp, patch.object(app, "ROOT", Path(tmp)):
+            r = app.inspect_dry_bean()
+            self.assertEqual((r["rows"], len(r["columns"]), r["feature_count"]), (13611, 17, 16))
+            self.assertEqual((r["label"], len(r["class_counts"]), r["missing_cells"]), ("Class", 7, 0))
+            self.assertEqual(r["class_counts"]["HOROZ"], 1928)
+            self.assertEqual((r["duplicate_candidates"], r["duplicate_excess"]), (136, 68))
+            local = Path(tmp) / "data/raw/files/Dry_Bean_Dataset.xlsx"
+            self.assertEqual(support.digest(local.read_bytes()), r["sha256"])
+            local.write_bytes(b"modified")
+            with self.assertRaises(ValueError):
+                app.inspect_dry_bean()
+
+    def test_20261218_I_01_01_csv(self):
         import pandas as pd
 
         app = module("01_data_exploration.01_data_source")
@@ -72,18 +87,18 @@ class Step1(unittest.TestCase):
         self.assertAlmostEqual(float(table.iloc[0, 0]), 5.1)
         self.assertEqual(int(table.duplicated().sum()), 1)
 
-    def test_I02_features(self):
+    def test_20261218_I_01_02_features(self):
         app = module("01_data_exploration.01_data_source")
         data = app.read_geo(support.sample("geo")[0])
         self.assertIsInstance(data, list, "최상위 객체에서 features 목록을 꺼내 반환하세요.")
         self.assertEqual(len(data), 58)
-        self.assertEqual(data[0]["geometry"]["type"], "MultiPolygon")
+        self.assertEqual(data[0]["geometry"]["type"], "Point")
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp) / "empty.json"
             p.write_text('{"features":[]}', encoding="utf8")
             self.assertEqual(app.read_geo(p), [])
 
-    def test_I03_rgb(self):
+    def test_20261218_I_01_03_rgb(self):
         from PIL import Image
 
         app = module("01_data_exploration.01_data_source")
@@ -99,7 +114,7 @@ class Step1(unittest.TestCase):
 
 
 class Step2(unittest.TestCase):
-    def test_IW01_IU01_request(self):
+    def test_20261218_I_02_03_20261218_I_02_01_request(self):
         for index, (name, leaf) in enumerate(
             [("weather", "02_weather"), ("usgs", "02_api_collection")]
         ):
@@ -120,7 +135,7 @@ class Step2(unittest.TestCase):
                 self.assertEqual(kw["timeout"], TIMEOUT)
                 self.assertIs(kw["allow_redirects"], False)
 
-    def test_IW02_arrays(self):
+    def test_20261218_I_02_04_arrays(self):
         app = module("02_api_collection.02_weather")
         data = simulated()[0].json()
         cols, rows = app.parse(data)
@@ -130,7 +145,7 @@ class Step2(unittest.TestCase):
         with self.assertRaises(ValueError):
             app.parse(data)
 
-    def test_IU02_events(self):
+    def test_20261218_I_02_02_events(self):
         app = module("02_api_collection.02_api_collection")
         _, rows = app.parse(simulated()[1].json())
         self.assertEqual(list(rows[0])[-3:], [14, 22, 7])
@@ -140,7 +155,7 @@ class Step2(unittest.TestCase):
 
 
 class Step3(unittest.TestCase):
-    def test_IH01_IH02_html(self):
+    def test_20261218_I_03_01_20261218_I_03_02_html(self):
         app = module("03_web_collection.03_web_scraping")
         url = "https://example.invalid/docs/"
         body = "<h1>First</h1><h1>Second</h1><a>ignore</a>" + "".join(
@@ -168,7 +183,7 @@ class Step3(unittest.TestCase):
 
 
 class Step4(unittest.TestCase):
-    def test_IR01_new_collection(self):
+    def test_20261218_I_04_01_new_collection(self):
         app = module("04_collection_pipeline.collector")
         with (
             tempfile.TemporaryDirectory() as tmp,
@@ -183,7 +198,7 @@ class Step4(unittest.TestCase):
                 self.assertTrue((dest / row["raw_path"]).is_file())
             self.assertEqual(get.call_count, 2)
 
-    def test_IR02_IR03_manifest(self):
+    def test_20261218_I_04_02_20261218_I_04_03_manifest(self):
         app = module("04_collection_pipeline.run_collection")
         with (
             tempfile.TemporaryDirectory() as tmp,
@@ -203,7 +218,7 @@ class Step4(unittest.TestCase):
 
 
 class Extra1(unittest.TestCase):
-    def test_I04_I05_catalog(self):
+    def test_20261218_I_01_04_20261218_I_01_05_catalog(self):
         if pending(select(1, "extra")):
             self.skipTest("1교시 선택 과제 미완성")
         app = module("01_data_exploration.inspect_extra")
@@ -212,7 +227,7 @@ class Extra1(unittest.TestCase):
             results = support.read_json(dest / "extra_inspection.json")
             self.assertTrue(results["excel_sheets"])
             self.assertTrue(results["xml_root"])
-            self.assertEqual(results["eeg_shape"][-1], 4)
+            self.assertEqual(results["signal_shape"][-1], 4)
             with (dest / "catalog_evidence.csv").open(encoding="utf-8-sig", newline="") as f:
                 rows = list(csv.DictReader(f))
             items = support.sample_catalog()
@@ -225,7 +240,7 @@ class Extra1(unittest.TestCase):
 
 
 class Extra2(unittest.TestCase):
-    def test_IG01_city(self):
+    def test_20261218_I_02_05_city(self):
         if pending([t for t in select(2, "extra") if t["id"].endswith("G01")]):
             self.skipTest("도시 검색 선택 과제 미완성")
         app = module("02_api_collection.02_geocoding")
@@ -238,7 +253,7 @@ class Extra2(unittest.TestCase):
         with self.assertRaises(ValueError):
             app.parse({"results": {}})
 
-    def test_IP01_IP02_boundary(self):
+    def test_20261218_I_02_06_20261218_I_02_07_boundary(self):
         if pending([t for t in select(2, "extra") if "P" in t["id"]]):
             self.skipTest("페이지 선택 과제 미완성")
         app = module("02_api_collection.02_pagination")

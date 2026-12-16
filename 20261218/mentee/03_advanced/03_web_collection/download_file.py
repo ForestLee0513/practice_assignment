@@ -23,14 +23,14 @@ def main():
     folder = run_folder(ROOT / "data/raw/files", "iris_zip_")
     row = {"source_url": URL, "status": "failed", "mode": "live", "started_at": utc()}
     try:
-        # TODO AF01 · 파일 응답을 받아 ZIP 검사에 넘기기 [선택]
+        # TODO 20261218-A-03-04 · 파일 응답을 받아 ZIP 검사에 넘기기 [선택]
         # 1. 위의 URL은 강사가 검토한 파일 위치입니다. 외부 수집 승인 뒤에만 실행하고 자동 검사는 모의 응답으로 확인하세요.
         # 2. requests로 GET을 요청합니다. 연결 대기는 5초, 읽기 대기는 20초로 설정하고 내려받기 경로의 리디렉션을 허용하세요.
         # 3. 반환된 응답 객체를 r에 담으세요. 아래 코드가 상태 확인, 바이트 읽기, ZIP 검사, 저장을 차례대로 수행합니다.
         # 확인 · 모의 검사에서 원천 바이트와 해시가 보존되는지 확인합니다. 잘못된 ZIP은 실패로 기록되어야 합니다.
-        # BEGIN AF01
-        raise NotImplementedError("AF01 · 파일 응답을 받아 ZIP 검사에 넘기기")
-        # END AF01
+        # BEGIN 20261218-A-03-04
+        raise NotImplementedError("20261218-A-03-04 · 파일 응답을 받아 ZIP 검사에 넘기기")
+        # END 20261218-A-03-04
         r.raise_for_status()
         b = r.content
         with zipfile.ZipFile(io.BytesIO(b)) as z:
@@ -59,5 +59,5 @@ def main():
 if __name__ == "__main__":
     from common.progress import require
 
-    require("AF01")
+    require("20261218-A-03-04")
     raise SystemExit(main())

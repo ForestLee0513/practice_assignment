@@ -31,7 +31,7 @@ class OwnData(unittest.TestCase):
         return own_data.register(
             path,
             name,
-            meta["source_url"],
+            meta["source_url"] if name != "dicom" else "https://example.invalid/tests/phantom",  # 오프라인 등록 검사 전용
             "TEST ONLY: source terms inherited from provided sample",
             utc(),
             approved=True,

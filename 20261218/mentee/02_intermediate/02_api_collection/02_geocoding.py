@@ -23,14 +23,14 @@ def fetch(url, params, headers):
 
 
 def parse(data):
-    # TODO IG01 · 도시 검색 결과를 네 열로 정리하기 [선택]
+    # TODO 20261218-I-02-05 · 도시 검색 결과를 네 열로 정리하기 [선택]
     # 1. data에서 results 목록을 읽으세요. 검색 결과 키가 없으면 빈 목록을 사용하고 값이 목록이 아니면 ValueError로 구분하세요.
     # 2. 도시마다 name, latitude, longitude, country를 이 순서로 꺼내세요. 개별 속성이 없으면 그 자리에 None을 둡니다.
     # 3. 도시 한 곳을 값 네 개의 목록으로 나타내고 전체를 rows에 담으세요. 열 이름과의 결합은 아래 반환문이 담당합니다.
     # 확인 · 두 도시가 오면 순서가 같은 두 행이 됩니다. 위도나 경도 0은 남겨 두고 결과가 없는 응답에서는 행이 0개인지 확인하세요.
-    # BEGIN IG01
-    raise NotImplementedError("IG01 · 도시 검색 결과를 네 열로 정리하기")
-    # END IG01
+    # BEGIN 20261218-I-02-05
+    raise NotImplementedError("20261218-I-02-05 · 도시 검색 결과를 네 열로 정리하기")
+    # END 20261218-I-02-05
     return ["name", "latitude", "longitude", "country"], rows
 
 
@@ -43,5 +43,5 @@ def main():
 if __name__ == "__main__":
     from common.progress import require
 
-    require("IG01")
+    require("20261218-I-02-05")
     raise SystemExit(main())

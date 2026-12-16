@@ -23,24 +23,24 @@ collect_api, collect_web, collect_file = (
 def run(mode="reuse", html="provided", dataset_id=None, html_id=None):
     folder = run_folder(OUTPUT, "collection_")
     records = []
-    # TODO BR02 · 날씨와 지진의 처리 기록을 차례로 누적하기 [필수]
+    # TODO 20261218-B-04-02 · 날씨와 지진의 처리 기록을 차례로 누적하기 [필수]
     # 1. folder는 이번 실행 폴더, mode는 현재 수집 방식, records는 소스별 기록을 담을 빈 목록입니다.
     # 2. collect_api에 weather와 usgs를 한 번씩 이 순서로 지정하세요. 두 호출 모두 같은 folder와 mode를 전달하세요.
     # 3. 각 반환 사전을 records의 한 항목으로 추가하세요. 실패하거나 요청하지 않은 경우도 남깁니다. 이후 웹과 파일은 제공 코드가 추가합니다.
     # 확인 · 최종 목록은 날씨·지진·웹·파일 순서로 네 건입니다. offline에서 앞 두 건은 not_run이고 건수는 None입니다.
-    # BEGIN BR02
-    raise NotImplementedError("BR02 · 날씨와 지진의 처리 기록을 차례로 누적하기")
-    # END BR02
+    # BEGIN 20261218-B-04-02
+    raise NotImplementedError("20261218-B-04-02 · 날씨와 지진의 처리 기록을 차례로 누적하기")
+    # END 20261218-B-04-02
     records.append(collect_web(folder, html, html_id))
     records.append(collect_file(folder, dataset_id))
-    # TODO BR03 · 수집 기록을 실행별 Manifest로 저장하기 [필수]
+    # TODO 20261218-B-04-03 · 수집 기록을 실행별 Manifest로 저장하기 [필수]
     # 1. 현재 folder는 실행마다 새로 만든 디렉터리입니다. records에는 네 소스의 처리 기록이 순서대로 들어 있습니다.
     # 2. folder 아래 collection_manifest.json 경로를 만들고 위에서 가져온 write_json에 저장 경로와 records 목록을 넘기세요.
     # 3. 목록 자체를 한 번만 저장합니다. 별도 사전으로 감싸거나 문자열로 미리 바꾸지 말고 아래 요약 생성으로 이어가세요.
     # 확인 · 저장한 JSON의 최상위 값은 길이 4의 목록이어야 합니다. verify_outputs.py로 원천 경로와 해시 일치 여부를 확인하세요.
-    # BEGIN BR03
-    raise NotImplementedError("BR03 · 수집 기록을 실행별 Manifest로 저장하기")
-    # END BR03
+    # BEGIN 20261218-B-04-03
+    raise NotImplementedError("20261218-B-04-03 · 수집 기록을 실행별 Manifest로 저장하기")
+    # END 20261218-B-04-03
     # 결과보고서 작성 근거: 한 행당 소스 1개, 실제 상태와 파일 위치.
     write_csv(
         folder / "catalog_evidence.csv",
@@ -105,7 +105,7 @@ def main():
 if __name__ == "__main__":
     from common.progress import require
 
-    require("BH01", "BH02", "BR01", "BR02", "BR03")
+    require("20261218-B-03-01", "20261218-B-03-02", "20261218-B-04-01", "20261218-B-04-02", "20261218-B-04-03")
     if any(a in ("live", "snapshot", "--mode=live", "--mode=snapshot") for a in sys.argv):
-        require("BW01", "BW02", "BU01", "BU02")
+        require("20261218-B-02-03", "20261218-B-02-04", "20261218-B-02-01", "20261218-B-02-02")
     raise SystemExit(main())

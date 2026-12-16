@@ -8,20 +8,29 @@ _ROOT = _Path(__file__).resolve().parents[2]
 if str(_ROOT) in sys.path:
     sys.path.remove(str(_ROOT))
 sys.path.insert(0, str(_ROOT))
-import os, requests
+import requests
+from common.api_settings import setting
 
 
 def main():
-    if not (os.getenv("NAVER_CLIENT_ID") and os.getenv("NAVER_CLIENT_SECRET")):
-        print("발급받은 NAVER_CLIENT_ID / NAVER_CLIENT_SECRET 환경변수가 필요합니다.")
+    # 제공 예제입니다. 같은 앱에서 발급한 ID와 Secret을 모두 준비한 경우에만 요청합니다.
+    try:
+        client_id = setting("NAVER_CLIENT_ID")
+        secret = setting("NAVER_CLIENT_SECRET")
+    except ValueError as error:
+        print(error)
+        return 1
+    if not (client_id and secret):
+        print("NAVER 선택 조회를 중단합니다. .env에 NAVER_CLIENT_ID와 NAVER_CLIENT_SECRET을 모두 입력하세요.")
+        print("발급 방법은 02_api_collection/README.md에 있습니다. 지진과 날씨는 그대로 진행하세요.")
         return 1
     try:
         r = requests.get(
             "https://openapi.naver.com/v1/search/local.json",
             params={"query": "서울 도서관", "display": 5, "start": 1},
             headers={
-                "X-Naver-Client-Id": os.environ["NAVER_CLIENT_ID"],
-                "X-Naver-Client-Secret": os.environ["NAVER_CLIENT_SECRET"],
+                "X-Naver-Client-Id": client_id,
+                "X-Naver-Client-Secret": secret,
             },
             timeout=(5, 20),
             allow_redirects=False,

@@ -1,5 +1,5 @@
 from pathlib import Path
-import os
+from common.api_settings import email_ok, setting
 
 SPECS = {
     "weather": {
@@ -62,11 +62,14 @@ TIMEOUT = (5, 20)
 
 def headers_for(name):
     headers = {"User-Agent": "ClassDataCollection/1.0"}
-    if name == "soda" and os.getenv("SOCRATA_APP_TOKEN"):
-        headers["X-App-Token"] = os.environ["SOCRATA_APP_TOKEN"]
+    # 선택 API에 필요한 값만 읽습니다. 실제 요청 헤더는 출력하지 마세요.
+    if name == "soda":
+        token = setting("SOCRATA_APP_TOKEN")
+        if token:
+            headers["X-App-Token"] = token
     if name == "sec":
-        contact = os.getenv("SEC_CONTACT_EMAIL", "")
-        if "@" not in contact:
-            raise ValueError("Set SEC_CONTACT_EMAIL before live SEC access")
+        contact = setting("SEC_CONTACT_EMAIL")
+        if not email_ok(contact):
+            raise ValueError("SEC 실시간 조회는 .env의 SEC_CONTACT_EMAIL을 확인하세요.")
         headers["User-Agent"] = "DataCollectionLab " + contact
     return headers

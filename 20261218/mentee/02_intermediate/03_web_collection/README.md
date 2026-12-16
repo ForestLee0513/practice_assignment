@@ -1,6 +1,6 @@
 # Intermediate · 수강생용
 
-교시 폴더에서 터미널을 열었다면 `cd ..`로 `02_intermediate`에 먼저 이동하세요. 아래 명령은 모두 난이도 폴더 기준입니다.
+교시 폴더에서 Git Bash를 열었다면 `cd ..`로 `02_intermediate`에 먼저 이동하세요. 아래 명령은 모두 난이도 폴더 기준입니다.
 
 과제 번호를 검색하고 BEGIN과 END 사이의 `raise NotImplementedError(...)` 한 줄을 지우세요. 같은 들여쓰기로 필요한 코드를 작성합니다. 두 경계 주석은 남기고 저장하세요.
 
@@ -10,24 +10,24 @@
 
 | 구분 | 번호 | 난이도 폴더 기준 위치 | 작성 목표 |
 |---|---|---|---|
-| 필수 | IH01 | `03_web_collection/03_web_scraping.py` | 본문에서 첫 번째 제목 요소 찾기 |
-| 필수 | IH02 | `03_web_collection/03_web_scraping.py` | 주소가 있는 링크를 문서 순서대로 추출하기 |
+| 필수 | 20261218-I-03-01 | `03_web_collection/03_web_scraping.py` | 본문에서 첫 번째 제목 요소 찾기 |
+| 필수 | 20261218-I-03-02 | `03_web_collection/03_web_scraping.py` | 주소가 있는 링크를 문서 순서대로 추출하기 |
 
 ### 필수 실행
 
 위 필수 구간을 저장한 뒤 동작을 먼저 검사하세요.
 
-```powershell
+```bash
 python check.py 3
 ```
 
-```powershell
+```bash
 python 03_web_collection/03_web_scraping.py
 ```
 
 제공된 nginx 기본 HTML은 실제 배포 파일입니다. USGS 웹 응답은 아니며 로컬 HTML Parsing 실습에 사용합니다. `03_web_collection/outputs/web_*/raw/web_raw.html`과 `extracted.json`을 비교합니다. 브라우저로 접근이 허용된 경우 강사가 검토한 실제 USGS 페이지를 브라우저에서 HTML 파일로 저장한 후, 실제 저장 시각을 입력하여 등록합니다.
-```powershell
-python 03_web_collection/register_html.py "C:\workspace\usgs_api_docs.html" --acquired-at "실제 ISO8601 시각(+09:00)" --approved
+```bash
+python 03_web_collection/register_html.py "C:/workspace/usgs_api_docs.html" --acquired-at "실제 ISO8601 시각(+09:00)" --approved
 python 03_web_collection/03_web_scraping.py --html usgs
 ```
 

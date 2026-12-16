@@ -1,0 +1,4 @@
+python 03_web_collection/03_web_scraping.py
+
+{'heading': 'Welcome to nginx!', 'links': [{'text': 'nginx.org', 'href': 'http://nginx.org/'}, {'text': 'nginx.com', 'href': 'http://nginx.com/'}]}
+success 03_web_collection/outputs/web_3zte1i3f

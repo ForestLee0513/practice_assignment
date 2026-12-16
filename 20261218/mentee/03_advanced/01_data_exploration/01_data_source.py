@@ -28,43 +28,45 @@ COLS = ["sepal_length_cm", "sepal_width_cm", "petal_length_cm", "petal_width_cm"
 
 def read_iris(path):
     # 원천의 첫 행은 메타데이터입니다. 열 이름 행이 아닙니다.
-    # TODO A01 · Iris 측정값을 표로 읽기 [필수]
+    # TODO 20261218-A-01-01 · Iris 측정값을 표로 읽기 [필수]
     # 1. path가 가리키는 CSV를 pandas로 엽니다. 첫 줄은 행 수와 클래스 정보이므로 한 줄만 건너뛰세요.
     # 2. 그다음 줄부터 측정값입니다. 이를 열 이름으로 쓰지 말고 위에 정의한 COLS를 순서대로 지정하세요.
     # 3. 완성한 표를 df에 담아 DataFrame으로 반환하세요. 출력만 하면 호출부에서 행 수를 셀 수 없습니다.
     # 확인 · 제공 파일에서 크기는 150행·5열이고 첫 행의 첫 값은 5.1입니다. 149행이면 첫 측정값이 빠졌습니다.
-    # BEGIN A01
-    raise NotImplementedError("A01 · Iris 측정값을 표로 읽기")
-    # END A01
+    # BEGIN 20261218-A-01-01
+    raise NotImplementedError("20261218-A-01-01 · Iris 측정값을 표로 읽기")
+    # END 20261218-A-01-01
 
 
 def read_geo(path):
-    # TODO A02 · GeoJSON에서 지리 객체 목록 반환하기 [필수]
+    # TODO 20261218-A-01-02 · GeoJSON에서 지리 객체 목록 반환하기 [필수]
     # 1. path의 파일 내용을 읽어 JSON으로 해석하세요. 최상위 객체는 키로 값을 찾는 사전입니다.
     # 2. 이 사전의 features 키에 든 목록을 꺼내 반환하세요. 각 항목의 geometry와 properties를 그대로 두세요.
     # 3. 호출부는 반환값의 길이를 세고 첫 항목의 geometry.type을 읽습니다. 전체 사전이나 항목 하나를 반환하면 안 됩니다.
-    # 확인 · 제공 파일에서 목록 길이는 58, 첫 도형은 MultiPolygon입니다. 정수 인덱스 0에서 오류가 나면 반환 자료형을 확인하세요.
-    # BEGIN A02
-    raise NotImplementedError("A02 · GeoJSON에서 지리 객체 목록 반환하기")
-    # END A02
+    # 확인 · 제공 파일에서 목록 길이는 58, 첫 지점의 유형은 Point입니다. coordinates의 두 값은 순서대로 경도와 위도입니다. 정수 인덱스 0에서 오류가 나면 반환 자료형을 확인하세요.
+    # 도시 58건 중 첫 지점은 서울입니다. geometry와 properties를 유지하고 입력 파일은 수정하지 마세요.
+    # BEGIN 20261218-A-01-02
+    raise NotImplementedError("20261218-A-01-02 · GeoJSON에서 지리 객체 목록 반환하기")
+    # END 20261218-A-01-02
 
 
 def inspect_image(path):
     with Image.open(path) as img:
         rgb = img.convert("RGB")
-        # TODO A03 · 이미지 크기와 중앙 픽셀 기록하기 [필수]
+        # TODO 20261218-A-01-03 · 이미지 크기와 중앙 픽셀 기록하기 [필수]
         # 1. 위에서 RGB로 변환한 rgb를 사용하세요. 가로와 세로 크기를 순서대로 구하고 색상 채널 수를 확인하세요.
         # 2. 가로와 세로를 각각 2로 나눈 정수 몫으로 중앙 좌표를 정합니다. 가로 좌표를 먼저 넣어 한 픽셀을 읽으세요.
         # 3. width, height, channels는 정수, center_rgb는 빨강·초록·파랑 순서의 정수 목록으로 담은 사전을 반환하세요.
         # 확인 · 제공 PNG의 크기는 451×300, 채널은 3개입니다. 좌표 (225, 150)의 색상값은 [190, 150, 124]입니다.
-        # BEGIN A03
-        raise NotImplementedError("A03 · 이미지 크기와 중앙 픽셀 기록하기")
-        # END A03
+        # BEGIN 20261218-A-01-03
+        raise NotImplementedError("20261218-A-01-03 · 이미지 크기와 중앙 픽셀 기록하기")
+        # END 20261218-A-01-03
 
 
 def main():
     import argparse
     from common.own_data import load_own, inspect_registered
+    from common.dry_bean import inspect_dry_bean
 
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument(
@@ -93,12 +95,12 @@ def main():
         return
     raw = ROOT / "data/raw/files"
     iris, _ = copy_sample("iris", raw / "iris.csv")
-    geo, _ = copy_sample("geo", raw / "election.geojson")
+    geo, _ = copy_sample("geo", raw / "cities.geojson")
     cat, _ = copy_sample("cat", raw / "chelsea.png")
     df = read_iris(iris)
     features = read_geo(geo)
     if not isinstance(features, list):
-        raise TypeError("A02 · 최상위 사전에서 features 목록만 반환하세요.")
+        raise TypeError("20261218-A-01-02 · 최상위 사전에서 features 목록만 반환하세요.")
     image = inspect_image(cat)
     result = {
         "iris": {
@@ -113,6 +115,8 @@ def main():
             "first_geometry": features[0]["geometry"]["type"] if features else None,
         },
         "image": image,
+        # 제공 코드 · 원본과 복사본의 해시를 대조하고 두 시트 중 관측표만 집계합니다.
+        "dry_bean": inspect_dry_bean(),
     }
     folder = run_folder(OUTPUT, "inspect_")
     write_json(folder / "inspection.json", result)
@@ -128,5 +132,5 @@ if __name__ == "__main__":
     from common.progress import require
 
     if "--own" not in sys.argv:
-        require("A01", "A02", "A03")
+        require("20261218-A-01-01", "20261218-A-01-02", "20261218-A-01-03")
     main()

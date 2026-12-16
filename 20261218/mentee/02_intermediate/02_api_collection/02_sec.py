@@ -9,7 +9,7 @@ if str(_ROOT) in sys.path:
     sys.path.remove(str(_ROOT))
 sys.path.insert(0, str(_ROOT))
 import requests
-from common.config import TIMEOUT
+from common.config import TIMEOUT, headers_for
 from common.api_core import individual
 from common.support import mode_parser
 
@@ -33,6 +33,13 @@ def parse(data):
 
 def main():
     args = mode_parser(__doc__).parse_args()
+    if args.mode == "live":
+        try:
+            headers_for(NAME)
+        except ValueError as error:
+            print(error)
+            print("SEC 선택 조회를 중단합니다. 이메일 설정은 02_api_collection/README.md를 참고하세요.")
+            return 1
     row = individual(NAME, args.mode, fetch, parse, preview=True)
     return int(row["status"] == "failed")
 

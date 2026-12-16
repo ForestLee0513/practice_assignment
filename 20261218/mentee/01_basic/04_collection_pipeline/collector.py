@@ -26,11 +26,11 @@ def collect_api(name, run_dir, mode):
         return replay(name, run_dir)
     modules = {"weather": weather, "usgs": earthquake}
     module = modules[name]
-    # TODO BR01 · 소스별 요청과 해석 함수를 공통 수집기에 연결하기 [필수]
+    # TODO 20261218-B-04-01 · 소스별 요청과 해석 함수를 공통 수집기에 연결하기 [필수]
     # 1. 위에서 name으로 선택한 module에는 요청용 fetch와 본문 해석용 parse가 있습니다. 두 함수는 아직 실행하지 마세요.
     # 2. execute_api에 소스 이름, 실행 폴더, 실행 모드, 두 함수 자체를 순서대로 전달합니다. preview를 켜서 파생 CSV도 남기세요.
     # 3. 공통 수집기가 주는 소스 한 건의 기록 사전을 반환하세요. 위의 reuse 분기는 그대로 두세요.
     # 확인 · reuse에서는 이 코드에 도달하지 않습니다. 4교시 모의 검사에서 요청과 해석이 모두 실행되고 기록 한 건이 반환되는지 확인하세요.
-    # BEGIN BR01
-    raise NotImplementedError("BR01 · 소스별 요청과 해석 함수를 공통 수집기에 연결하기")
-    # END BR01
+    # BEGIN 20261218-B-04-01
+    raise NotImplementedError("20261218-B-04-01 · 소스별 요청과 해석 함수를 공통 수집기에 연결하기")
+    # END 20261218-B-04-01

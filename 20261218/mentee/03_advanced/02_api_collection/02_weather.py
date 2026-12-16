@@ -18,25 +18,25 @@ NAME = "weather"
 
 
 def fetch(url, params, headers):
-    # TODO AW01 · 날씨 요청을 공통 재시도 함수에 맡기기 [필수]
-    # 1. 먼저 common/utils/http_policy.py의 AT01을 작성하세요. url, params, headers는 이미 완성된 요청 정보입니다.
+    # TODO 20261218-A-02-04 · 날씨 요청을 공통 재시도 함수에 맡기기 [필수]
+    # 1. 먼저 common/utils/http_policy.py의 20261218-A-02-01을 작성하세요. url, params, headers는 이미 완성된 요청 정보입니다.
     # 2. 위 세 인자를 받은 순서로 request_with_retry에 넘기세요. 이 함수 안에서 다시 반복문을 만들지 마세요.
     # 3. 공통 함수가 준 HTTP 응답 객체를 그대로 반환하세요. status_code와 content는 이후 공통 수집기에서 읽습니다.
     # 확인 · 2교시 모의 검사는 첫 요청이 200일 때 한 번만 호출되는지, 일시 오류 후 호출 상한을 지키는지 확인합니다.
-    # BEGIN AW01
-    raise NotImplementedError("AW01 · 날씨 요청을 공통 재시도 함수에 맡기기")
-    # END AW01
+    # BEGIN 20261218-A-02-04
+    raise NotImplementedError("20261218-A-02-04 · 날씨 요청을 공통 재시도 함수에 맡기기")
+    # END 20261218-A-02-04
 
 
 def parse(data):
-    # TODO AW02 · 같은 시각의 기온과 강수량 배열 준비하기 [필수]
+    # TODO 20261218-A-02-05 · 같은 시각의 기온과 강수량 배열 준비하기 [필수]
     # 1. data는 시간별 예보 응답 사전입니다. 먼저 hourly에 해당하는 하위 사전을 찾으세요.
     # 2. time, temperature_2m, precipitation의 목록을 각각 times, temp, rain에 담으세요. 순서나 원소를 바꾸지 마세요.
     # 3. 아래 제공 코드가 길이와 단위를 검사하고 행을 만듭니다. 이 구간에서는 세 변수를 만든 뒤 다음 줄로 진행하세요.
     # 확인 · 세 길이가 같아야 합니다. 기온 단위는 °C, 강수량은 mm, 시간대는 Asia/Seoul입니다. 0 mm도 유효한 값입니다.
-    # BEGIN AW02
-    raise NotImplementedError("AW02 · 같은 시각의 기온과 강수량 배열 준비하기")
-    # END AW02
+    # BEGIN 20261218-A-02-05
+    raise NotImplementedError("20261218-A-02-05 · 같은 시각의 기온과 강수량 배열 준비하기")
+    # END 20261218-A-02-05
     if not all(isinstance(a, list) for a in (times, temp, rain)) or not (
         len(times) == len(temp) == len(rain)
     ):
@@ -61,5 +61,5 @@ def main():
 if __name__ == "__main__":
     from common.progress import require
 
-    require("AT01", "AW01", "AW02")
+    require("20261218-A-02-01", "20261218-A-02-04", "20261218-A-02-05")
     raise SystemExit(main())

@@ -1,6 +1,6 @@
 # Advanced · 수강생용
 
-교시 폴더에서 터미널을 열었다면 `cd ..`로 `03_advanced`에 먼저 이동하세요. 아래 명령은 모두 난이도 폴더 기준입니다.
+교시 폴더에서 Git Bash를 열었다면 `cd ..`로 `03_advanced`에 먼저 이동하세요. 아래 명령은 모두 난이도 폴더 기준입니다.
 
 과제 번호를 검색하고 BEGIN과 END 사이의 `raise NotImplementedError(...)` 한 줄을 지우세요. 같은 들여쓰기로 필요한 코드를 작성합니다. 두 경계 주석은 남기고 저장하세요.
 
@@ -10,22 +10,22 @@
 
 | 구분 | 번호 | 난이도 폴더 기준 위치 | 작성 목표 |
 |---|---|---|---|
-| 필수 | AR01 | `04_collection_pipeline/collector.py` | 소스별 요청과 해석 함수를 공통 수집기에 연결하기 |
-| 필수 | AR02 | `04_collection_pipeline/run_collection.py` | 날씨와 지진의 처리 기록을 차례로 누적하기 |
-| 필수 | AR03 | `04_collection_pipeline/run_collection.py` | 수집 기록을 실행별 Manifest로 저장하기 |
-| 필수 | AV01 | `common/utils/validation.py` | 원천 파일 내용과 기록된 SHA-256 비교하기 |
+| 필수 | 20261218-A-04-01 | `04_collection_pipeline/collector.py` | 소스별 요청과 해석 함수를 공통 수집기에 연결하기 |
+| 필수 | 20261218-A-04-02 | `04_collection_pipeline/run_collection.py` | 날씨와 지진의 처리 기록을 차례로 누적하기 |
+| 필수 | 20261218-A-04-03 | `04_collection_pipeline/run_collection.py` | 수집 기록을 실행별 Manifest로 저장하기 |
+| 필수 | 20261218-A-04-04 | `common/utils/validation.py` | 원천 파일 내용과 기록된 SHA-256 비교하기 |
 
-**공통 폴더**　AR01~AR03에 이어 AV01도 작성합니다. 실행 후 integrity_checks.json에서 소스별 무결성을 확인합니다.
+**공통 폴더**　20261218-A-04-01~20261218-A-04-03에 이어 20261218-A-04-04도 작성합니다. 실행 후 integrity_checks.json에서 소스별 무결성을 확인합니다.
 
 ### 필수 실행
 
 4교시 검사는 재사용하는 2·3교시 필수 구간도 함께 점검합니다.
 
-```powershell
+```bash
 python check.py 4
 ```
 
-```powershell
+```bash
 python 04_collection_pipeline/run_collection.py --mode reuse
 python 04_collection_pipeline/verify_outputs.py
 ```
@@ -38,3 +38,7 @@ python 04_collection_pipeline/verify_outputs.py
 직접 확보한 원천과 HTML을 선택하려면 `python 04_collection_pipeline/run_collection.py --mode reuse --dataset-id 실제파일ID --html own --html-id 실제HTML_ID`를 사용합니다. ID는 등록한 값으로 바꾸세요.
 
 [전체 순서와 제출 문서](../README.md)
+
+### 12/21에 넘길 파일 구분
+
+이번 파이프라인은 날씨·지진·HTML·Iris 네 출처를 검증합니다. Dry Bean은 1교시에 확인한 원본과 `inspection.json`을 별도로 보관합니다. 수집 결과보고서에서도 두 검증 범위를 구분하고 4교시 Manifest에 Dry Bean을 임의로 추가하지 마세요.

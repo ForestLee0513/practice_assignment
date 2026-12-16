@@ -39,14 +39,14 @@ def parse(data):
 
 
 def page_params(base, page, size):
-    # TODO IP01 · 페이지별 조회 조건을 독립적으로 만들기 [선택]
+    # TODO 20261218-I-02-06 · 페이지별 조회 조건을 독립적으로 만들기 [선택]
     # 1. base는 공통 조회 사전입니다. page는 0부터 세는 페이지 번호, size는 한 번에 받을 최대 행 수입니다.
     # 2. 기존 조건을 복사해 새 사전을 만들고 $limit에는 요청 행 수, $offset에는 앞 페이지에서 이미 지난 행 수를 지정하세요.
     # 3. 새 사전을 반환하세요. 원본 base와 정렬·필터 조건은 그대로 보존합니다.
     # 확인 · size가 10이면 page가 0일 때 offset은 0, 1일 때 10, 2일 때 20입니다. 호출 뒤에도 base의 값이 같아야 합니다.
-    # BEGIN IP01
-    raise NotImplementedError("IP01 · 페이지별 조회 조건을 독립적으로 만들기")
-    # END IP01
+    # BEGIN 20261218-I-02-06
+    raise NotImplementedError("20261218-I-02-06 · 페이지별 조회 조건을 독립적으로 만들기")
+    # END 20261218-I-02-06
 
 
 def main():
@@ -68,14 +68,14 @@ def main():
         if row.get("raw_path"):
             _, rows = parse(read_json(folder / row["raw_path"]))
             for r in rows:
-                # TODO IP02 · 페이지 경계에서 중복된 미리보기 행 제거하기 [선택]
+                # TODO 20261218-I-02-07 · 페이지 경계에서 중복된 미리보기 행 제거하기 [선택]
                 # 1. 현재 행 r의 첫 번째 열은 unique_key입니다. seen은 앞 페이지까지 확인한 키의 집합, combined는 미리보기 행 목록입니다.
                 # 2. 키를 처음 봤을 때만 seen에 등록하고 같은 조건 안에서 현재 행 전체를 combined 끝에 추가하세요.
                 # 3. 이미 본 키는 건너뛰세요. 두 컨테이너를 반복문 안에서 초기화하거나 원천 JSON을 수정하지 마세요.
                 # 확인 · 첫 페이지가 10건이고 다음 2건 중 한 키가 겹치면 원천 12건과 미리보기 11행이 남습니다. 첫 등장 순서를 유지하세요.
-                # BEGIN IP02
-                raise NotImplementedError("IP02 · 페이지 경계에서 중복된 미리보기 행 제거하기")
-                # END IP02
+                # BEGIN 20261218-I-02-07
+                raise NotImplementedError("20261218-I-02-07 · 페이지 경계에서 중복된 미리보기 행 제거하기")
+                # END 20261218-I-02-07
         if row["count"] < 10:
             break
         time.sleep(1)
@@ -110,5 +110,5 @@ def main():
 if __name__ == "__main__":
     from common.progress import require
 
-    require("IP01", "IP02")
+    require("20261218-I-02-06", "20261218-I-02-07")
     raise SystemExit(main())

@@ -17,25 +17,25 @@ NAME = "usgs"
 
 
 def fetch(url, params, headers):
-    # TODO IU01 · 지진 관측 요청 보내기 [필수]
+    # TODO 20261218-I-02-01 · 지진 관측 요청 보내기 [필수]
     # 1. url과 함께 받은 params에는 기간·최소 규모·조회 상한이 있습니다. headers도 함수 인자로 받은 값을 유지하세요.
     # 2. requests의 GET 요청에 조회 조건과 헤더를 분리해 전달하세요. 시간 제한은 TIMEOUT을 사용하고 자동 이동은 끄세요.
     # 3. 상태 코드와 원본 바이트를 읽을 수 있도록 응답 객체를 반환하세요. 여기서 JSON 파싱이나 재요청을 하지 마세요.
     # 확인 · 2교시 모의 검사에서 요청 인자가 유지되고 응답 객체가 전달돼야 합니다. 204일 때는 공통 코드가 본문 없이 0건을 처리합니다.
-    # BEGIN IU01
-    raise NotImplementedError("IU01 · 지진 관측 요청 보내기")
-    # END IU01
+    # BEGIN 20261218-I-02-01
+    raise NotImplementedError("20261218-I-02-01 · 지진 관측 요청 보내기")
+    # END 20261218-I-02-01
 
 
 def parse(data):
-    # TODO IU02 · 지진 이벤트 목록을 다음 반복문에 연결하기 [필수]
+    # TODO 20261218-I-02-02 · 지진 이벤트 목록을 다음 반복문에 연결하기 [필수]
     # 1. data는 API 본문을 해석한 사전입니다. 최상위 features 키의 값을 꺼내세요.
     # 2. 꺼낸 값을 features라는 지역 변수에 담으세요. 원소마다 properties와 geometry가 있어야 후속 반복문에서 읽을 수 있습니다.
     # 3. 여기서 반환하거나 첫 번째 사건만 선택하지 마세요. 빈 목록도 그대로 전달하고 필수 키 누락을 빈 목록으로 바꾸지 마세요.
     # 확인 · features가 빈 목록이면 0건, 필수 키가 없으면 해석 실패입니다. 좌표는 경도·위도·깊이 순으로 검사합니다.
-    # BEGIN IU02
-    raise NotImplementedError("IU02 · 지진 이벤트 목록을 다음 반복문에 연결하기")
-    # END IU02
+    # BEGIN 20261218-I-02-02
+    raise NotImplementedError("20261218-I-02-02 · 지진 이벤트 목록을 다음 반복문에 연결하기")
+    # END 20261218-I-02-02
     if not isinstance(features, list):
         raise ValueError("features must be a list")
     rows = []
@@ -68,5 +68,5 @@ def main():
 if __name__ == "__main__":
     from common.progress import require
 
-    require("IU01", "IU02")
+    require("20261218-I-02-01", "20261218-I-02-02")
     raise SystemExit(main())

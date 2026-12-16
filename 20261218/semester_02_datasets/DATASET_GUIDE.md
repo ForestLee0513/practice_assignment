@@ -1,20 +1,24 @@
-# 공통 데이터셋 · Day01 starter
-## 바로 사용 가능한 자료
-`metadata/dataset_catalog.csv`와 `source_manifest.json`에 각 파일의 출처, 상태, 크기, SHA-256을 기록했습니다. `python tools/verify_datasets.py`로 파일 무결성을 확인하세요. 제공 샘플은 읽기 전용으로 다루고 정제본은 실습별 outputs/에 저장합니다.
+# Day 01 · 공통 데이터 안내
 
-| 유형 | 제공 데이터 | 활용 |
+공통 데이터 폴더에서 `python tools/verify_datasets.py`를 실행합니다. `15/15`는 15개 파일의 경로·크기·SHA-256이 일치한다는 뜻입니다. 한 관측을 여러 형식으로 제공하는 경우가 있습니다. [출처와 조건](licenses/README.md), [예제별 사용 범위](licenses/TEACHING.md)를 확인하세요.
+
+| 구분 | 수업에서 여는 파일 | 확인할 내용 |
 |---|---|---|
-| 정형 | Iris CSV 150행, 동일 측정값 XLSX, Wine/Diabetes 실제 값 변환 CSV | 행·열, 자료형, 품질 검사 |
-| 반정형 | GeoJSON 배포 샘플, OpenCV XML, nginx HTML, USGS 과거 관측값 재표현 JSON | 구조·태그·파싱 |
-| 이미지 | Chelsea 실제 고양이 PNG 1장 | 해상도·RGB |
-| 신호 | Matplotlib 공개 EEG 800×4 | 원천 float64 값과 파형 |
-| 의료영상 | MRI 원천 gzip + 동일 픽셀 기반 교육용 DICOM SC | 태그·픽셀; CT 원본 아님 |
-| 문서 | 실제 Biber 배포 PDF | PDF 형식 및 텍스트 추출 |
-| 영상 | v9 내장 MP4 시연 샘플 | 형식 확인만; 권리 검토 필요 |
+| 정형 5개 | Iris CSV·XLSX, Wine CSV, Dry Bean XLSX, 프레임 위치 CSV | Iris 두 형식은 같은 150행입니다. Wine은 178행, Dry Bean은 13,611행입니다. 프레임 위치 192행은 MP4와 비교합니다. |
+| 반정형 4개 | 도시 GeoJSON, USGS JSON, OpenCV XML, nginx HTML | 도시 58개와 지진 사건을 구분합니다. |
+| 이미지·영상 2개 | Chelsea PNG, 직접 제작한 MP4 | 색 채널과 물체의 프레임별 위치를 확인합니다. |
+| 모의 신호·영상 3개 | 4채널 DAT, 테스트 패턴 GZIP, 교육용 DICOM SC | 시간축을 계산하고 압축 전후 및 포장 전후 픽셀을 대조합니다. |
+| 문서 1개 | Biber PDF | 페이지와 추출 본문을 비교합니다. |
 
-## 미확보 자료 및 다음 수업 준비
+[Dry Bean 인수인계](Dry_Bean_연계안내.md) · [원본 출처와 변경 내역](licenses/Dry_Bean.md). 12/18에는 원본과 검사 기록을 보존합니다.
+
+### 배포본과 로컬 예제의 구분
+
+수업 화면 14~16쪽과 같은 파일은 `signal`, `phantom`, `sc`, `video` 모드로 확인합니다. `eeg`, `mri`, `dicom`, `diabetes`는 설치한 패키지에서만 읽는 선택 모드입니다. 실제 예제의 유무는 1교시 필수 검사에 영향을 주지 않습니다. [실습 방법](LOCAL_DEMOS.md)을 참고하세요.
+
+## 별도로 확보할 수 있는 추가 후보
 - 실제 API Snapshot: `python tools/prepare_snapshots.py --confirm-reviewed` (네트워크 필요). 응답 바이트, 시각, 파라미터, 해시를 저장합니다. 실패하면 미확보 기록을 남깁니다. 이미 내장된 USGS 관측 예시를 API 원본으로 사용하지 않습니다.
-- NYC 311 10,000~50,000행: `python tools/acquire_datasets.py nyc --confirm-reviewed --limit 10000` (개인 주소/좌표 미수집).
+- NYC 311은 선택 확장용 10,000~50,000행: `python tools/acquire_datasets.py nyc --confirm-reviewed --limit 10000` (개인 주소/좌표 미수집).
 - MIT-BIH ECG 48개 Record: `python tools/acquire_datasets.py ecg --confirm-reviewed --records 100 101` 먼저 검증; 전체는 `--all-records`. 각 .hea/.dat/.atr 원본 및 다운로드 이력 보존. 48 Record/47 Subjects이므로 이후 subject 단위 split 검토.
 - UCI Iris 공식 원천 ZIP: `python tools/acquire_datasets.py iris --confirm-reviewed`.
 - Open Images V7: `ACQUISITION_GUIDE.md`의 FiftyOne 절차로 10개 클래스 200~300장 목표. 샘플별 저작자/라이선스·클래스 중첩 및 중복 검수 후 배포.

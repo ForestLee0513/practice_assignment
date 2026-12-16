@@ -73,22 +73,22 @@ def source_html(choice, html_id=None):
 
 def extract(content, base_url):
     soup = BeautifulSoup(content, "html.parser")
-    # TODO BH01 · 본문에서 첫 번째 제목 요소 찾기 [필수]
+    # TODO 20261218-B-03-01 · 본문에서 첫 번째 제목 요소 찾기 [필수]
     # 1. soup는 이미 HTML을 해석한 객체입니다. CSS 선택자로 문서에서 처음 등장하는 h1 요소 한 개를 찾으세요.
     # 2. 요소 자체를 heading에 저장하세요. 제목이 없으면 None이 되도록 합니다. 문서의 title 태그와 구별하세요.
     # 3. 아래 제공 코드가 텍스트로 바꾸므로 여기서 문자열로 바꾸거나 반환하지 마세요.
     # 확인 · 제공 HTML의 첫 제목은 Welcome to nginx!입니다. h1이 없는 문서에서는 제목 값이 없더라도 링크 처리를 계속해야 합니다.
-    # BEGIN BH01
-    raise NotImplementedError("BH01 · 본문에서 첫 번째 제목 요소 찾기")
-    # END BH01
-    # TODO BH02 · 주소가 있는 링크를 문서 순서대로 추출하기 [필수]
+    # BEGIN 20261218-B-03-01
+    raise NotImplementedError("20261218-B-03-01 · 본문에서 첫 번째 제목 요소 찾기")
+    # END 20261218-B-03-01
+    # TODO 20261218-B-03-02 · 주소가 있는 링크를 문서 순서대로 추출하기 [필수]
     # 1. soup에서 href 속성이 있는 a 요소만 찾으세요. 문서 순서대로 앞에서 최대 다섯 개를 처리합니다.
     # 2. 요소마다 공백을 정리한 표시 문구를 text, 원본 href 속성값을 href로 하는 사전 하나를 만드세요.
     # 3. 사전들을 links 목록에 담으세요. 항목이 없으면 빈 목록을 유지하고 상대 주소는 이 단계에서 바꾸지 않습니다.
     # 확인 · 제공 문서는 링크 2개입니다. 주소 없는 a는 제외하고, 6개가 모두 유효하면 처음 5개만 남겨야 합니다.
-    # BEGIN BH02
-    raise NotImplementedError("BH02 · 주소가 있는 링크를 문서 순서대로 추출하기")
-    # END BH02
+    # BEGIN 20261218-B-03-02
+    raise NotImplementedError("20261218-B-03-02 · 주소가 있는 링크를 문서 순서대로 추출하기")
+    # END 20261218-B-03-02
     result = {"heading": heading.get_text(" ", strip=True) if heading else None, "links": links}
 
     return result
@@ -144,5 +144,5 @@ def main():
 if __name__ == "__main__":
     from common.progress import require
 
-    require("BH01", "BH02")
+    require("20261218-B-03-01", "20261218-B-03-02")
     raise SystemExit(main())

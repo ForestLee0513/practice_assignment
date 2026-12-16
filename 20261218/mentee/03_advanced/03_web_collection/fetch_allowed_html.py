@@ -31,14 +31,14 @@ def allowed_candidates(body, base):
     soup = BeautifulSoup(body, "html.parser")
     urls = []
     for a in soup.select("a[href]"):
-        # TODO AC01 · 웹 수집 후보의 주소를 정규화하기 [선택]
+        # TODO 20261218-A-03-05 · 웹 수집 후보의 주소를 정규화하기 [선택]
         # 1. 현재 a 요소의 href를 기준 주소 base에 맞춰 절대 주소로 해석하세요. 주소 조각만 있는 링크도 처리합니다.
         # 2. 결합한 주소를 구성요소로 나누어 parsed에 보관하세요. 아래 조건이 scheme, netloc, path를 읽습니다.
         # 3. 세 구성요소는 유지하고 쿼리와 조각을 비운 주소 문자열을 url에 저장하세요. 후보 추가와 방문 허용 범위 검사는 아래에 맡깁니다.
         # 확인 · 같은 경로에 질의나 # 표시만 다른 두 링크는 후보 하나로 남습니다. 다른 도메인과 시작 페이지는 제외해야 합니다.
-        # BEGIN AC01
-        raise NotImplementedError("AC01 · 웹 수집 후보의 주소를 정규화하기")
-        # END AC01
+        # BEGIN 20261218-A-03-05
+        raise NotImplementedError("20261218-A-03-05 · 웹 수집 후보의 주소를 정규화하기")
+        # END 20261218-A-03-05
         if (
             parsed.scheme == "https"
             and parsed.netloc == "earthquake.usgs.gov"
@@ -143,5 +143,5 @@ def main():
 if __name__ == "__main__":
     from common.progress import require
 
-    require("AC01")
+    require("20261218-A-03-05")
     raise SystemExit(main())

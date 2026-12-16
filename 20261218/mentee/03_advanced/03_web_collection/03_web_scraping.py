@@ -73,31 +73,31 @@ def source_html(choice, html_id=None):
 
 def extract(content, base_url):
     soup = BeautifulSoup(content, "html.parser")
-    # TODO AH01 · 본문에서 첫 번째 제목 요소 찾기 [필수]
+    # TODO 20261218-A-03-01 · 본문에서 첫 번째 제목 요소 찾기 [필수]
     # 1. soup는 이미 HTML을 해석한 객체입니다. CSS 선택자로 문서에서 처음 등장하는 h1 요소 한 개를 찾으세요.
     # 2. 요소 자체를 heading에 저장하세요. 제목이 없으면 None이 되도록 합니다. 문서의 title 태그와 구별하세요.
     # 3. 아래 제공 코드가 텍스트로 바꾸므로 여기서 문자열로 바꾸거나 반환하지 마세요.
     # 확인 · 제공 HTML의 첫 제목은 Welcome to nginx!입니다. h1이 없는 문서에서는 제목 값이 없더라도 링크 처리를 계속해야 합니다.
-    # BEGIN AH01
-    raise NotImplementedError("AH01 · 본문에서 첫 번째 제목 요소 찾기")
-    # END AH01
-    # TODO AH02 · 주소가 있는 링크를 문서 순서대로 추출하기 [필수]
+    # BEGIN 20261218-A-03-01
+    raise NotImplementedError("20261218-A-03-01 · 본문에서 첫 번째 제목 요소 찾기")
+    # END 20261218-A-03-01
+    # TODO 20261218-A-03-02 · 주소가 있는 링크를 문서 순서대로 추출하기 [필수]
     # 1. soup에서 href 속성이 있는 a 요소만 찾으세요. 문서 순서대로 앞에서 최대 다섯 개를 처리합니다.
     # 2. 요소마다 공백을 정리한 표시 문구를 text, 원본 href 속성값을 href로 하는 사전 하나를 만드세요.
     # 3. 사전들을 links 목록에 담으세요. 항목이 없으면 빈 목록을 유지하고 상대 주소는 이 단계에서 바꾸지 않습니다.
     # 확인 · 제공 문서는 링크 2개입니다. 주소 없는 a는 제외하고, 6개가 모두 유효하면 처음 5개만 남겨야 합니다.
-    # BEGIN AH02
-    raise NotImplementedError("AH02 · 주소가 있는 링크를 문서 순서대로 추출하기")
-    # END AH02
+    # BEGIN 20261218-A-03-02
+    raise NotImplementedError("20261218-A-03-02 · 주소가 있는 링크를 문서 순서대로 추출하기")
+    # END 20261218-A-03-02
     result = {"heading": heading.get_text(" ", strip=True) if heading else None, "links": links}
-    # TODO AH03 · 상대 링크와 문서 요약 필드 추가하기 [필수]
+    # TODO 20261218-A-03-03 · 상대 링크와 문서 요약 필드 추가하기 [필수]
     # 1. 기존 links의 각 항목에 base_url과 원래 href를 결합한 absolute_url을 추가하세요. 원래 href는 유지합니다.
     # 2. result의 title에 문서 제목의 공백을 정리한 문자열을 넣고 title 요소가 없으면 None을 넣으세요.
     # 3. 첫 p 요소부터 최대 세 개의 본문을 정리해 문자열 목록으로 result의 paragraphs에 담으세요. 아래 반환문을 사용합니다.
     # 확인 · 상대 경로와 완전한 주소가 섞여도 원본과 결합 결과가 함께 남아야 합니다. 문단이 없으면 빈 목록입니다.
-    # BEGIN AH03
-    raise NotImplementedError("AH03 · 상대 링크와 문서 요약 필드 추가하기")
-    # END AH03
+    # BEGIN 20261218-A-03-03
+    raise NotImplementedError("20261218-A-03-03 · 상대 링크와 문서 요약 필드 추가하기")
+    # END 20261218-A-03-03
     return result
 
 
@@ -151,5 +151,5 @@ def main():
 if __name__ == "__main__":
     from common.progress import require
 
-    require("AH01", "AH02", "AH03")
+    require("20261218-A-03-01", "20261218-A-03-02", "20261218-A-03-03")
     raise SystemExit(main())
