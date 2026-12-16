@@ -1,9 +1,0 @@
-Day03 - Multi-format Data Preprocessing Pipeline
-1. ZIP 전체를 짧은 경로(C:\workspace\Day03)에 압축 해제합니다.
-2. mentee 또는 mentor 아래 원하는 난이도 폴더를 VS Code로 엽니다. Python 인터프리터는 기존 .venv를 선택합니다.
-3. python ../check_environment.py (환경 실패 시 README 설치 안내 참고)
-4. 01~07 교시 폴더의 README와 TODO_목록.md를 따라 실행합니다.
-5. reports 폴더의 Word/Excel 문서는 직접 작성합니다. 6교시 label_review.xlsx는 저장 후 닫고 실행.
-6. python 08_preprocessing_pipeline/main.py
-7. python 08_preprocessing_pipeline/verify_outputs.py
-공통 데이터는 18일 Starter v2 그대로. 다른 난이도를 모두 진행할 필요 없음.
