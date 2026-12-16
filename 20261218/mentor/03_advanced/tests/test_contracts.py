@@ -17,12 +17,12 @@ from common.api_core import collect_api
 from common.support import digest, read_json, write_json
 from common.config import SPECS
 
-run_collection = importlib.import_module("04_collection_pipeline.run_collection")
+run_collection = importlib.import_module("05_collection_pipeline.run_collection")
 run = run_collection.run
-verify = importlib.import_module("04_collection_pipeline.verify_outputs").verify
+verify = importlib.import_module("05_collection_pipeline.verify_outputs").verify
 
-weather = importlib.import_module("02_api_collection.02_weather")
-usgs = importlib.import_module("02_api_collection.02_api_collection")
+weather = importlib.import_module("03_api_collection.03_weather")
+usgs = importlib.import_module("03_api_collection.03_api_collection")
 
 
 def fake(status, payload=None, media="application/json"):

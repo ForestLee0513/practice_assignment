@@ -1,35 +1,60 @@
-12월 18일 금요일 · Day 01 데이터 수집 · 수강생용
+12월 18일 · 데이터 분석과 수집 실습 v5 · 수강생용
 
-1. ZIP을 짧은 경로에 전부 푸세요. mentee와 semester_02_datasets를 같은 상위 폴더 안에 둡니다.
-2. VS Code에서 mentee 폴더를 열고 기존 Python 3.10 이상 가상환경을 선택합니다. 터미널 메뉴에서 Git Bash를 선택하고 이 폴더에서 아래 명령을 한 줄씩 실행하세요. 가상환경을 처음 만든다면 README.md 첫 부분을 참고하세요.
+준비
+새 폴더에 전체 압축을 풉니다. mentee와 semester_02_datasets는 같은 상위 폴더에 둡니다.
+VS Code에서 mentee 폴더를 열고 Python 3.10 이상 환경을 선택한 뒤 Git Bash를 엽니다.
+가상환경을 처음 만들 때는 이 폴더의 README.md를 참고하세요.
 
-   python --version
-   python -c "import sys; print(sys.executable)"
-   python -m pip install -r requirements.txt
-   python ../semester_02_datasets/tools/verify_datasets.py
+1교시  데이터 분석과 통계  |  강의 6~24쪽
+아래는 Basic 기준입니다. Intermediate는 02_intermediate, Advanced는 03_advanced로 이동합니다.
+선택한 난이도에서 끝까지 실습합니다.
 
-   15/15가 표시되는지 확인합니다. 선택 시연에 필요한 패키지만 requirements_optional.txt에서 추가 설치합니다.
+    python --version
+    cd 01_basic
+    python check.py --list
 
-3. Basic은 기본 과정입니다. Intermediate와 Advanced는 수준별 선택 과정이며 각 폴더는 독립 실행됩니다. 다른 수준의 결과를 복사할 필요가 없습니다.
-4. 아래는 Basic 예시입니다. 난이도가 다르면 첫 줄의 폴더 이름만 바꿉니다.
+01_statistics/01_statistics.py를 엽니다. 과제 번호를 검색하고 TODO 주석을 읽습니다. BEGIN과 END 주석은 그대로 두고 그 사이의 raise NotImplementedError(...)를 같은 들여쓰기의 코드로 교체합니다. 미작성 문항이 있으면 검사에서 번호를 안내합니다.
 
-   cd 01_basic
-   python check.py --list
-   python check_env.py
+    python check.py 1
+    python 01_statistics/01_statistics.py
 
-   지진·날씨 필수 실습은 네 값이 모두 비어도 정상입니다. .env 파일도 필요 없습니다.
-   NAVER·NYC 311·SEC를 추가로 조회할 때만 02_api_collection/README.md를 읽으세요.
-   Git Bash에서 python check_env.py --init 명령으로 현재 난이도에 .env를 만듭니다.
-   실제 값은 .env에만 저장합니다. .env와 화면에 노출된 값은 제출물에서 제외하세요.
+01_statistics/outputs/statistics.json의 계산값을 확인하고 reports/statistics_report.md를 작성합니다.
+1교시는 실제 API 호출이나 R·SPSS 설치 없이 Python 표준 라이브러리로 진행합니다.
 
-5. 현재 폴더의 README.md에서 교시별 파일, 필수 번호와 실행 순서를 확인합니다. 수정할 번호를 검색하세요. BEGIN과 END 주석은 유지하고 그 사이의 예외 한 줄만 작성한 코드로 교체합니다. 첫 실행에서 미작성 번호가 표시되는 것은 정상입니다.
-6. 첫 교시를 완성한 뒤 python check.py 1로 동작을 검사합니다. 이어서 python 01_data_exploration/01_data_source.py를 실행해 결과를 만드세요.
-7. 2교시에는 출처 검토 후 수집합니다. 실제 API를 사용할 수 없다면 검증된 캡처가 있는 경우 snapshot, 없는 경우 offline을 선택합니다. 모의 응답은 테스트에서만 씁니다.
-8. 네 교시가 끝나면 python check.py로 필수 과제를 검사합니다. 선택 과제까지 작성했다면 python check.py --all을 실행하세요.
-9. reports 안의 수집 계획서, 출처 검토서, 데이터셋 카탈로그, 수집 결과보고서 네 가지를 확인합니다. 비밀값과 개인 식별 정보를 기록하지 마세요.
+2교시  데이터 탐색  |  강의 25~37쪽
+선택한 난이도 폴더에서 다음 명령을 실행합니다. 공통 데이터 15/15가 표시되는지 확인하세요.
 
-번호 예시  20261218-B-02-01 · 12/18 Basic 2교시 1번 지진 관측 요청
-1교시 기본 명령에서 Dry Bean을 함께 확인합니다. 13,611행의 원본과 inspection.json은 다음 수업에 넘길 자료입니다.
+    python -m pip install -r ../requirements.txt
+    python ../../semester_02_datasets/tools/verify_datasets.py
 
-[선택 자료와 제출]
-배포 예제는 semester_02_datasets/LOCAL_DEMOS.md를 참고하세요. 설치한 패키지에서 불러온 자료와 그 변환물은 제출하지 않습니다.
+각 교시는 해당 문항을 완성한 뒤 검사하고 실습 파일을 실행합니다.
+
+    python check.py 2
+    python 02_data_exploration/02_data_source.py
+
+Dry Bean 원본과 inspection.json을 12/21까지 보관합니다.
+
+3교시  API 데이터 수집  |  강의 38~47쪽
+03_api_collection/README.md에서 권한과 이용 조건을 확인하고 한 가지 실행 모드를 고릅니다.
+필수 과제는 .env가 없어도 진행할 수 있습니다. 실제 스냅숏이나 외부 접속이 없으면 아래처럼 실행합니다.
+
+    python check.py 3
+    python 03_api_collection/03_weather.py --mode offline
+    python 03_api_collection/03_api_collection.py --mode offline
+
+4교시  웹·파일 수집  |  강의 48~57쪽
+
+    python check.py 4
+    python 04_web_collection/04_web_scraping.py
+
+5교시  수집 파이프라인  |  강의 58~66쪽
+
+    python check.py 5
+    python 05_collection_pipeline/run_collection.py --mode reuse
+    python 05_collection_pipeline/verify_outputs.py
+    python check.py
+
+offline 기록을 재사용하면 API는 not_run, HTML과 Iris가 성공하면 전체 상태는 partial입니다.
+선택 문항까지 구현한 경우 python check.py --all로 확인합니다.
+reports에 통계 분석 보고서, 수집 계획서, 출처 검토서, 데이터셋 카탈로그, 수집 결과보고서를 정리합니다.
+.env, 인증값, 개인 식별 정보와 설치 패키지의 선택 시연 자료는 제출하지 않습니다.

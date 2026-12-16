@@ -9,9 +9,9 @@ from common import support, own_data, api_core
 from common.support import sample, digest, read_json, utc
 from test_contracts import WEATHER, fake
 
-pipeline = importlib.import_module("04_collection_pipeline.run_collection")
-verify = importlib.import_module("04_collection_pipeline.verify_outputs").verify
-weather = importlib.import_module("02_api_collection.02_weather")
+pipeline = importlib.import_module("05_collection_pipeline.run_collection")
+verify = importlib.import_module("05_collection_pipeline.verify_outputs").verify
+weather = importlib.import_module("03_api_collection.03_weather")
 
 
 class OwnData(unittest.TestCase):
@@ -96,7 +96,7 @@ class OwnData(unittest.TestCase):
 
     def test_period2_reuse_pointer(self):
         # 합성 HTTP 응답은 임시 테스트 경로에만 생성하며 실제 배포 데이터가 아닙니다.
-        out = self.root / "02_api_collection" / "outputs"
+        out = self.root / "03_api_collection" / "outputs"
         with (
             patch.object(support, "ROOT", self.root),
             patch.object(support, "OUTPUT", out),
@@ -107,7 +107,7 @@ class OwnData(unittest.TestCase):
             )
             self.assertEqual(row["status"], "success")
             self.assertTrue((out / "individual/latest_weather.json").exists())
-            dest = self.root / "04_collection_pipeline" / "outputs" / "test"
+            dest = self.root / "05_collection_pipeline" / "outputs" / "test"
             reused = support.replay("weather", dest)
             self.assertEqual(
                 (reused["status"], reused["mode"], reused["source_mode"]),

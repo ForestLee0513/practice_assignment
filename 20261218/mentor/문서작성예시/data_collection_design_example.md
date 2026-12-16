@@ -13,7 +13,7 @@
 | 읽기 | `read_only=True`로 행을 순서대로 읽고 `Dry_Beans_Dataset`만 선택한다. 첫 행은 열 이름으로 보관한다. |
 | 집계 | 16개 측정값과 Class를 한 묶음으로 세어 품종별 수량 및 동일값 후보를 기록한다. |
 | 오류 대응 | 열 수나 마지막 열 이름이 다르면 실행을 중단한다. 원본의 버전과 시트 선택부터 확인한다. |
-| 출력 | `01_data_exploration/outputs/inspect_…/inspection.json`의 `dry_bean` 항목 |
+| 출력 | `02_data_exploration/outputs/inspect_…/inspection.json`의 `dry_bean` 항목 |
 
 별도의 `--own` 옵션은 학생이 확보한 파일을 살필 때 사용한다. 이번 공통 원본은 옵션 없이 실행한다.
 

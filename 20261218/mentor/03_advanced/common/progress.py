@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PLAN = json.loads((ROOT / "tasks.json").read_text(encoding="utf-8"))
 
 only_core = False
+include_statistics = True
 
 
 def select(hour=None, mode="required"):

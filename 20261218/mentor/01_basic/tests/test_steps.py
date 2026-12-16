@@ -16,6 +16,11 @@ from common.config import TIMEOUT, SPECS
 from common.progress import select, pending
 
 module = importlib.import_module
+# 전체 검사와 unittest 탐색에서 같은 1교시 검사를 재사용합니다.
+from common import progress
+
+if progress.include_statistics:
+    Step1 = module("01_statistics.test_statistics").Step1
 
 
 def response(payload, code=200):
@@ -58,9 +63,9 @@ class Required(unittest.TestCase):
         self.assertFalse(errors, "\n" + "\n".join(errors))
 
 
-class Step1(unittest.TestCase):
+class Step2(unittest.TestCase):
     def test_dry_bean_original_and_counts(self):
-        """1교시 제공 코드도 원천 보존과 중복 계산을 함께 검사합니다."""
+        """2교시 제공 코드도 원천 보존과 중복 계산을 함께 검사합니다."""
         app = module("common.dry_bean")
         with tempfile.TemporaryDirectory() as tmp, patch.object(app, "ROOT", Path(tmp)):
             r = app.inspect_dry_bean()
@@ -74,10 +79,10 @@ class Step1(unittest.TestCase):
             with self.assertRaises(ValueError):
                 app.inspect_dry_bean()
 
-    def test_20261218_B_01_01_csv(self):
+    def test_20261218_B_02_01_csv(self):
         import pandas as pd
 
-        app = module("01_data_exploration.01_data_source")
+        app = module("02_data_exploration.02_data_source")
         table = app.read_iris(support.sample("iris")[0])
         self.assertIsInstance(table, pd.DataFrame)
         self.assertEqual(
@@ -87,8 +92,8 @@ class Step1(unittest.TestCase):
         self.assertAlmostEqual(float(table.iloc[0, 0]), 5.1)
         self.assertEqual(int(table.duplicated().sum()), 1)
 
-    def test_20261218_B_01_02_features(self):
-        app = module("01_data_exploration.01_data_source")
+    def test_20261218_B_02_02_features(self):
+        app = module("02_data_exploration.02_data_source")
         data = app.read_geo(support.sample("geo")[0])
         self.assertIsInstance(data, list, "최상위 객체에서 features 목록을 꺼내 반환하세요.")
         self.assertEqual(len(data), 58)
@@ -98,10 +103,10 @@ class Step1(unittest.TestCase):
             p.write_text('{"features":[]}', encoding="utf8")
             self.assertEqual(app.read_geo(p), [])
 
-    def test_20261218_B_01_03_rgb(self):
+    def test_20261218_B_02_03_rgb(self):
         from PIL import Image
 
-        app = module("01_data_exploration.01_data_source")
+        app = module("02_data_exploration.02_data_source")
         d = app.inspect_image(support.sample("cat")[0])
         self.assertEqual([d["width"], d["height"], d["channels"]], [451, 300, 3])
         self.assertEqual(d["center_rgb"], [190, 150, 124])
@@ -113,13 +118,13 @@ class Step1(unittest.TestCase):
             self.assertEqual(app.inspect_image(p)["center_rgb"], [3, 5, 7])
 
 
-class Step2(unittest.TestCase):
-    def test_20261218_B_02_03_20261218_B_02_01_request(self):
+class Step3(unittest.TestCase):
+    def test_20261218_B_03_03_20261218_B_03_01_request(self):
         for index, (name, leaf) in enumerate(
-            [("weather", "02_weather"), ("usgs", "02_api_collection")]
+            [("weather", "03_weather"), ("usgs", "03_api_collection")]
         ):
             with self.subTest(source=name):
-                app = module("02_api_collection." + leaf)
+                app = module("03_api_collection." + leaf)
                 spec = SPECS[name]
                 params = dict(spec["params"])
                 headers = {"X-Test": "fixture"}
@@ -135,8 +140,8 @@ class Step2(unittest.TestCase):
                 self.assertEqual(kw["timeout"], TIMEOUT)
                 self.assertIs(kw["allow_redirects"], False)
 
-    def test_20261218_B_02_04_arrays(self):
-        app = module("02_api_collection.02_weather")
+    def test_20261218_B_03_04_arrays(self):
+        app = module("03_api_collection.03_weather")
         data = simulated()[0].json()
         cols, rows = app.parse(data)
         self.assertEqual(list(cols), ["time_local", "temperature_c", "precipitation_mm"])
@@ -145,8 +150,8 @@ class Step2(unittest.TestCase):
         with self.assertRaises(ValueError):
             app.parse(data)
 
-    def test_20261218_B_02_02_events(self):
-        app = module("02_api_collection.02_api_collection")
+    def test_20261218_B_03_02_events(self):
+        app = module("03_api_collection.03_api_collection")
         _, rows = app.parse(simulated()[1].json())
         self.assertEqual(list(rows[0])[-3:], [14, 22, 7])
         self.assertEqual(app.parse({"features": []})[1], [])
@@ -154,9 +159,9 @@ class Step2(unittest.TestCase):
             app.parse({})
 
 
-class Step3(unittest.TestCase):
-    def test_20261218_B_03_01_20261218_B_03_02_html(self):
-        app = module("03_web_collection.03_web_scraping")
+class Step4(unittest.TestCase):
+    def test_20261218_B_04_01_20261218_B_04_02_html(self):
+        app = module("04_web_collection.04_web_scraping")
         url = "https://example.invalid/docs/"
         body = "<h1>First</h1><h1>Second</h1><a>ignore</a>" + "".join(
             f'<a href="{i}"> L <b>{i}</b> </a>' for i in range(7)
@@ -170,9 +175,9 @@ class Step3(unittest.TestCase):
         self.assertEqual(empty["links"], [])
 
 
-class Step4(unittest.TestCase):
-    def test_20261218_B_04_01_new_collection(self):
-        app = module("04_collection_pipeline.collector")
+class Step5(unittest.TestCase):
+    def test_20261218_B_05_01_new_collection(self):
+        app = module("05_collection_pipeline.collector")
         with (
             tempfile.TemporaryDirectory() as tmp,
             patch("requests.get", side_effect=simulated()) as get,
@@ -186,8 +191,8 @@ class Step4(unittest.TestCase):
                 self.assertTrue((dest / row["raw_path"]).is_file())
             self.assertEqual(get.call_count, 2)
 
-    def test_20261218_B_04_02_20261218_B_04_03_manifest(self):
-        app = module("04_collection_pipeline.run_collection")
+    def test_20261218_B_05_02_20261218_B_05_03_manifest(self):
+        app = module("05_collection_pipeline.run_collection")
         with (
             tempfile.TemporaryDirectory() as tmp,
             patch.object(app, "OUTPUT", Path(tmp)),

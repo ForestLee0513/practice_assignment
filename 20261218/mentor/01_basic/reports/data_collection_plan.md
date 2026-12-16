@@ -11,7 +11,7 @@
 | Iris | 제공 scikit-learn 배포 CSV, 원본 150행 | 150행 × 5열 | iris.csv |
 
 - 실제 코드 설정: common/config.py SPECS. API 호출은 이용조건 확인 후 --mode live, 실패 시 실제 snapshot만 사용. 미확보 상태는 not_run/failed로 기록.
-- 저장 방식: 원천은 data/raw/ 및 04_collection_pipeline/outputs/collection_*/raw/, 파생은 별도 preview 또는 extracted.json. 실행별 새 폴더, 원본 덮어쓰기 금지.
+- 저장 방식: 원천은 data/raw/ 및 05_collection_pipeline/outputs/collection_*/raw/, 파생은 별도 preview 또는 extracted.json. 실행별 새 폴더, 원본 덮어쓰기 금지.
 - 직접 조사 후보: NYC 311 (https://data.cityofnewyork.us/d/erm2-nwe9). 이후 접수 시각·민원 유형·담당기관 분석에 활용. 주소 및 개인정보 수집 제외. 아직 확보 여부는 별도 기록.
 
 ## 최소 품질관리 계획
@@ -24,9 +24,9 @@
 | 오류 대응 | 실패/미실행 분리, 실제 건수 모를 때 null, Snapshot 캡처 시각 보존, 후속 작업 전 품질검사 |
 
 ## 수집 설계
-소스별 fetch/parse → 04_collection_pipeline/collector.py → 04_collection_pipeline/run_collection.py → Manifest + catalog_evidence.csv → 결과보고서. 실제 API 네트워크 실행은 강사 PC에서 사전 점검한다.
+소스별 fetch/parse → 05_collection_pipeline/collector.py → 05_collection_pipeline/run_collection.py → Manifest + catalog_evidence.csv → 결과보고서. 실제 API 네트워크 실행은 강사 PC에서 사전 점검한다.
 
-## Dry Bean · 1교시 추가 검토
+## Dry Bean · 2교시 추가 검토
 
 | 구분 | 작성 내용 |
 |---|---|

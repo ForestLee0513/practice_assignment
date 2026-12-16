@@ -6,10 +6,10 @@ import argparse, csv, hashlib, json, shutil, tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DATASET = ROOT.parents[1] / "semester_02_datasets"
-EXPLORE_OUTPUT = ROOT / "01_data_exploration" / "outputs"
-API_OUTPUT = ROOT / "02_api_collection" / "outputs"
-WEB_OUTPUT = ROOT / "03_web_collection" / "outputs"
-PIPELINE_OUTPUT = ROOT / "04_collection_pipeline" / "outputs"
+EXPLORE_OUTPUT = ROOT / "02_data_exploration" / "outputs"
+API_OUTPUT = ROOT / "03_api_collection" / "outputs"
+WEB_OUTPUT = ROOT / "04_web_collection" / "outputs"
+PIPELINE_OUTPUT = ROOT / "05_collection_pipeline" / "outputs"
 OUTPUT = API_OUTPUT  # 개별 API 최신 결과 포인터
 REPORTS = ROOT / "reports"
 

@@ -14,14 +14,14 @@ def validate_manifest(run_dir, records):
         if path:
             try:
                 content = safe_relative(run_dir, path).read_bytes()
-                # 해설 20261218-A-04-04 · 원천 파일 내용과 기록된 SHA-256 비교하기 [필수]
+                # 해설 20261218-A-05-04 · 원천 파일 내용과 기록된 SHA-256 비교하기 [필수]
                 # 1. 파일명과 크기가 같아도 내용은 달라질 수 있습니다. 수집 시점의 해시와 현재 파일에서 독립적으로 계산한 값을 비교합니다.
                 # 2. 원천을 디코딩하면 개행이나 인코딩이 바뀔 수 있어 read_bytes의 결과를 그대로 사용합니다. get은 기록 누락 시 None을 줍니다.
                 # 3. 아래에서 파일 읽기 실패와 내용 불일치를 구분합니다. 요청 자체를 하지 않은 기록은 비교할 파일이 없으므로 상태를 함께 읽습니다.
                 # 확인 · 같은 파일은 integrity_ok가 참이어야 합니다. 임시 복사본에서 한 바이트만 달라져도 거짓이며 원천 누락도 별도로 기록됩니다.
-                # BEGIN 20261218-A-04-04
+                # BEGIN 20261218-A-05-04
                 ok = digest(content) == r.get("sha256")
-                # END 20261218-A-04-04
+                # END 20261218-A-05-04
                 detail = "hash matched" if ok else "hash mismatch"
             except (OSError, ValueError, KeyError):
                 ok = False

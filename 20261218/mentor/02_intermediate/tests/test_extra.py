@@ -12,10 +12,10 @@ import importlib, unittest
 from common.config import SPECS
 from common.progress import select, pending, only_core
 
-if only_core or pending(select(2, "extra")):
-    raise unittest.SkipTest("2교시 선택 실습이 끝나면 추가 계약을 검사합니다.")
-soda = importlib.import_module("02_api_collection.02_pagination")
-geo = importlib.import_module("02_api_collection.02_geocoding")
+if only_core or pending(select(3, "extra")):
+    raise unittest.SkipTest("3교시 선택 실습이 끝나면 추가 계약을 검사합니다.")
+soda = importlib.import_module("03_api_collection.03_pagination")
+geo = importlib.import_module("03_api_collection.03_geocoding")
 
 
 class Extra(unittest.TestCase):

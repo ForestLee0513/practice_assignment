@@ -1,4 +1,4 @@
-# 12월 18일 데이터 수집 · 수강생용
+# 12월 18일 데이터 분석과 수집 · 수강생용
 
 ## Git Bash에서 시작하기
 
@@ -11,42 +11,67 @@ python -m venv .venv
 source .venv/Scripts/activate
 ```
 
-아래 명령은 현재 역할 폴더에서 실행합니다. 출력된 Python 경로가 선택한 인터프리터와 같은지 먼저 확인하세요.
+## 1교시 시작
+
+역할 폴더에서 한 단계만 선택합니다. 아래 예시는 기본 과정입니다. 응용은 `cd 02_intermediate`, 심화는 `cd 03_advanced`로 바꿉니다.
+
+```bash
+python --version
+cd 01_basic
+python check.py --list
+```
+
+데이터 분석과 통계는 Python 3.10 이상의 표준 라이브러리로 진행합니다. 과제는 `01_statistics/01_statistics.py`에 있습니다. 1교시 문항 세 개를 완성한 뒤 아래 순서로 확인하세요.
+
+```bash
+python check.py 1
+python 01_statistics/01_statistics.py
+```
+
+강의 22~24쪽의 응답 시간 9건을 사용합니다. `01_statistics/outputs/statistics.json`에서 원래 측정과 두 변경 실험을 비교하고 `reports/statistics_report.md`에 해석을 남깁니다. R과 SPSS의 개념은 강의 화면에서 확인합니다.
+
+## 2~5교시 준비
+
+같은 난이도 폴더에서 실행합니다. Python 경로가 선택한 인터프리터와 일치하는지, 공통 원천 검사가 `15/15`인지 확인하세요.
 
 ```bash
 python -c "import sys; print(sys.executable)"
-python -m pip install -r requirements.txt
-python ../semester_02_datasets/tools/verify_datasets.py
+python -m pip install -r ../requirements.txt
+python ../../semester_02_datasets/tools/verify_datasets.py
 ```
-
-`15/15`를 확인합니다. Basic을 예로 들면 `cd 01_basic` 다음에 `python check.py --list`를 실행합니다. 응용은 `cd 02_intermediate`, 심화는 `cd 03_advanced` 중 하나만 선택하세요.
 
 **필수 실습에는 .env도 API 키도 필요 없습니다.** NAVER·NYC 311·SEC를 추가로 조회할 때만 이 문서 아래의 발급 절차를 확인하세요. Git Bash에서 `python check_env.py`로 현재 난이도의 입력 상태만 확인할 수 있습니다.
 
 [시작 안내](00_시작안내.txt)에서 설치와 실행 위치를 먼저 확인하세요. 수정할 번호를 검색하세요. BEGIN과 END 주석은 유지하고 그 사이의 예외 한 줄만 작성한 코드로 교체합니다. 첫 실행에서 미작성 번호가 표시되는 것은 정상입니다.
 
-| 독립 실행 폴더 | 필수 | 선택 | 전체 |
+| 난이도 | 필수 | 선택 | 전체 |
 |---|---:|---:|---:|
-| [01_basic](01_basic/README.md) | 12 | 0 | 12 |
-| [02_intermediate](02_intermediate/README.md) | 12 | 5 | 17 |
-| [03_advanced](03_advanced/README.md) | 15 | 7 | 22 |
+| [01_basic](01_basic/README.md) | 15 | 0 | 15 |
+| [02_intermediate](02_intermediate/README.md) | 15 | 5 | 20 |
+| [03_advanced](03_advanced/README.md) | 18 | 7 | 25 |
 
-강의 6~18쪽은 원천 탐색과 계획, 19~28쪽은 공개 API, 29~38쪽은 HTML 처리, 39~47쪽은 수집 통합과 검증입니다. 단계별 목표와 명령은 각 폴더의 README에 있습니다.
+| 교시 | 강의 쪽 | 시간 | 수업 주제 | 확인할 결과 |
+|---|---|---:|---|---|
+| 1 | 6~24 | 90분 | 데이터 분석과 통계 | 응답 시간 요약과 초과율, 분석 보고서 |
+| 2 | 25~37 | 50분 | 데이터 탐색 | 원천 4종의 구조와 품질 점검 기록 |
+| 3 | 38~47 | 50분 | API 데이터 수집 | 날씨·지진의 요청 조건과 처리 상태 |
+| 4 | 48~57 | 50분 | 웹·파일 수집 | HTML 원문과 추출한 제목·링크 |
+| 5 | 58~66 | 50분 | 수집 파이프라인 | 원천별 실행 이력과 무결성 검사 결과 |
 
 - 실제 원천과 직접 수집한 결과는 난이도별 `data/raw/`와 각 교시의 `outputs/`에서 구분합니다.
-- 2교시는 출처 검토 후 한 가지 실행 방식을 선택합니다. 외부 요청이 불가능해도 제공 파일과 모의 검사를 이용해 네 교시를 진행할 수 있습니다.
-- `문서작성예시/`는 참고용입니다. 제출할 네 문서는 난이도별 `reports/`에서 실제 결과로 갱신합니다.
+- 3교시는 출처 검토 후 한 가지 실행 방식을 선택합니다. 외부 요청이 불가능해도 제공 파일과 모의 검사를 이용해 다섯 교시를 진행할 수 있습니다.
+- `문서작성예시/`는 참고용입니다. 통계 분석 보고서와 수집 문서 4종은 난이도별 `reports/`에서 실제 결과로 갱신합니다.
 - 선택 시연을 제외한 기본 패키지는 이 폴더의 `requirements.txt`를 사용합니다. Python 3.10 이상이 필요합니다.
 
-## 과제 번호와 1교시 추가 원천
+## 과제 번호와 2교시 추가 원천
 
-`20261218-B-02-01`은 12월 18일 Basic 2교시 1번 지진 관측 요청입니다. B·I·A는 Basic·Intermediate·Advanced를 가리킵니다. 교시가 바뀌면 01부터 다시 시작하고, 선택 과제는 필수 다음 번호를 사용합니다. `python check.py --list`에서 현재 난이도의 전체 번호를 확인합니다.
+`20261218-B-03-01`은 12월 18일 Basic 3교시 1번 지진 관측 요청입니다. B·I·A는 Basic·Intermediate·Advanced를 가리킵니다. 교시가 바뀌면 01부터 다시 시작하고, 선택 과제는 필수 다음 번호를 사용합니다. `python check.py --list`에서 현재 난이도의 전체 번호를 확인합니다.
 
 [Dry Bean 연계 안내](../semester_02_datasets/Dry_Bean_연계안내.md) · [원본 출처](../semester_02_datasets/licenses/Dry_Bean.md)
 
 ## 선택 API 설정과 발급 방법
 
-**지진과 날씨만 실습한다면 여기서 설정할 값은 0개입니다.** 네 칸이 모두 비어 있거나 `.env` 파일이 없어도 됩니다. 기본 패키지를 설치하고 2교시 필수 문항을 작성한 뒤 난이도 폴더의 Git Bash에서 `python check.py 2`를 실행하세요. 외부 접속 없이 모의 응답으로 검사합니다. 실제 자료 수집은 해당 교시의 실행 안내를 따르세요.
+**지진과 날씨만 실습한다면 여기서 설정할 값은 0개입니다.** 네 칸이 모두 비어 있거나 `.env` 파일이 없어도 됩니다. 기본 패키지를 설치하고 3교시 필수 문항을 작성한 뒤 난이도 폴더의 Git Bash에서 `python check.py 3`를 실행하세요. 외부 접속 없이 모의 응답으로 검사합니다. 실제 자료 수집은 해당 교시의 실행 안내를 따르세요.
 
 | 하고 싶은 실습 | 준비할 값 | 비워 두면 |
 |---|---|---|
@@ -100,10 +125,10 @@ NAVER_CLIENT_SECRET=YOUR_CLIENT_SECRET
 
 ```bash
 python check_env.py
-python 02_api_collection/optional/02_naver_local.py
+python 03_api_collection/optional/03_naver_local.py
 ```
 
-두 항목이 모두 입력됐는지 확인한 다음 한 번만 조회합니다. 성공하면 반환 건수와 검색 결과가 터미널에 표시됩니다. 이 수업에서는 결과를 파일·화면 캡처·학습 데이터로 남기지 않습니다. 키가 없다면 `python 02_api_collection/02_geocoding.py --mode live`로 도시명과 좌표의 관계를 확인할 수 있습니다. 좌표 조회는 업체 검색과 결과가 다릅니다.
+두 항목이 모두 입력됐는지 확인한 다음 한 번만 조회합니다. 성공하면 반환 건수와 검색 결과가 터미널에 표시됩니다. 이 수업에서는 결과를 파일·화면 캡처·학습 데이터로 남기지 않습니다. 키가 없다면 `python 03_api_collection/03_geocoding.py --mode live`로 도시명과 좌표의 관계를 확인할 수 있습니다. 좌표 조회는 업체 검색과 결과가 다릅니다.
 
 [등록과 키 확인](https://developers.naver.com/docs/common/openapiguide/appregister.md) · [지역 검색 API](https://developers.naver.com/docs/serviceapi/search/local/local.md) · [이용약관](https://developers.naver.com/products/terms/)
 
@@ -122,7 +147,7 @@ SOCRATA_APP_TOKEN=YOUR_APP_TOKEN
 
 ```bash
 python check_env.py
-python 02_api_collection/02_pagination.py --mode live
+python 03_api_collection/03_pagination.py --mode live
 ```
 
 페이지 조회 선택 문항을 완성한 다음 실행합니다. 코드가 토큰이 있을 때만 `X-App-Token` 헤더를 붙입니다. 최대 두 페이지를 요청합니다. 401·403·429가 발생하면 요청을 멈추고 권한·버전·제한을 확인하세요. 외부 접속을 하지 않을 때는 `--mode offline`을 사용합니다. SODA 3의 인증 및 페이지 규칙은 별도로 확인합니다.
@@ -141,7 +166,7 @@ SEC_CONTACT_EMAIL=student@example.org
 
 ```bash
 python check_env.py
-python 02_api_collection/02_sec.py --mode live
+python 03_api_collection/03_sec.py --mode live
 ```
 
 팀별로 순서를 정해 한 번씩 실행합니다. 성공하면 기업 공시 응답과 실행 기록을 확인합니다. 자산 값을 비교할 때는 공시 시점과 회계기간을 함께 보세요. 정정 공시가 있으면 동일 기간에 여러 값이 나올 수 있습니다.

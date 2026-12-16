@@ -14,7 +14,7 @@
 
 ### 배포본과 로컬 예제의 구분
 
-수업 화면 14~16쪽과 같은 파일은 `signal`, `phantom`, `sc`, `video` 모드로 확인합니다. `eeg`, `mri`, `dicom`, `diabetes`는 설치한 패키지에서만 읽는 선택 모드입니다. 실제 예제의 유무는 1교시 필수 검사에 영향을 주지 않습니다. [실습 방법](LOCAL_DEMOS.md)을 참고하세요.
+수업 화면 33~35쪽과 같은 파일은 `signal`, `phantom`, `sc`, `video` 모드로 확인합니다. `eeg`, `mri`, `dicom`, `diabetes`는 설치한 패키지에서만 읽는 선택 모드입니다. 실제 예제의 유무는 2교시 필수 검사에 영향을 주지 않습니다. [실습 방법](LOCAL_DEMOS.md)을 참고하세요.
 
 ## 별도로 확보할 수 있는 추가 후보
 - 실제 API Snapshot: `python tools/prepare_snapshots.py --confirm-reviewed` (네트워크 필요). 응답 바이트, 시각, 파라미터, 해시를 저장합니다. 실패하면 미확보 기록을 남깁니다. 이미 내장된 USGS 관측 예시를 API 원본으로 사용하지 않습니다.

@@ -1,5 +1,3 @@
-python 04_collection_pipeline/verify_outputs.py
-
 weather not_run None - OfflineNoRequest
 usgs not_run None - OfflineNoRequest
 web success 1 raw/web_raw.html 

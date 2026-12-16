@@ -34,7 +34,7 @@ def main():
         ready[key] = status == "입력됨"
     if ready["NAVER_CLIENT_ID"] != ready["NAVER_CLIENT_SECRET"]:
         print("NAVER 지역 검색에는 같은 앱의 ID와 Secret이 모두 필요합니다.")
-    print("선택 실습을 하려면 02_api_collection/README.md의 발급 절차를 확인하세요.")
+    print("선택 실습을 하려면 03_api_collection/README.md의 발급 절차를 확인하세요.")
 
 
 if __name__ == "__main__":

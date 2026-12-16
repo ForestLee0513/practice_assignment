@@ -11,14 +11,14 @@
 | --- | --- |
 | 입력 | URL·PARAMS / 승인 HTML 및 .source.json |
 | 모듈 | collector.py: collect_api(run_dir) / run_collection.py: Web·실행 통합 |
-| 저장 | 04_collection_pipeline/outputs/collection_*/raw/ · 원천은 덮어쓰지 않음 |
+| 저장 | 05_collection_pipeline/outputs/collection_*/raw/ · 원천은 덮어쓰지 않음 |
 | 검증 / 실패 | HTTP·features 구조·출처·해시 검사 / success·empty·failed 구분 |
 | 출력 | preview.csv, extracted.json, collection_manifest.json |
 
 ## 비고
 39~44페이지의 코드 설계와 대응합니다. 오늘은 계획서에 구현·저장 방식을 포함해 간단히 작성해도 됩니다.
 
-## Dry Bean · 1교시 추가 검토
+## Dry Bean · 2교시 추가 검토
 
 | 구분 | 작성 내용 |
 |---|---|
@@ -28,6 +28,6 @@
 | 읽기 | `read_only=True`로 행을 순서대로 읽고 `Dry_Beans_Dataset`만 선택한다. 첫 행은 열 이름으로 보관한다. |
 | 집계 | 16개 측정값과 Class를 한 묶음으로 세어 품종별 수량 및 동일값 후보를 기록한다. |
 | 오류 대응 | 열 수나 마지막 열 이름이 다르면 실행을 중단한다. 원본의 버전과 시트 선택부터 확인한다. |
-| 출력 | `01_data_exploration/outputs/inspect_…/inspection.json`의 `dry_bean` 항목 |
+| 출력 | `02_data_exploration/outputs/inspect_…/inspection.json`의 `dry_bean` 항목 |
 
 [전체 예시](../../문서작성예시/data_collection_design_example.md)

@@ -1,4 +1,4 @@
-"""1교시 제공 코드. 원천을 보존하며 12/21에 검토할 관측값을 세어 봅니다."""
+"""2교시 제공 코드. 원천을 보존하며 12/21에 검토할 관측값을 세어 봅니다."""
 from collections import Counter
 from math import isfinite
 from openpyxl import load_workbook
@@ -39,7 +39,7 @@ def inspect_dry_bean():
         book.close()
 
     # 4. 같은 값 두 행은 검토 후보 2행, 한 행을 남길 때의 초과분은 1행입니다.
-    # 1교시에는 건수만 기록합니다. 이후 전처리에서 원본과 검토 결과를 대조할 수 있습니다.
+    # 2교시에는 건수만 기록합니다. 이후 전처리에서 원본과 검토 결과를 대조할 수 있습니다.
     return {
         "source": meta["local_path"],
         "sha256": meta["sha256"],
