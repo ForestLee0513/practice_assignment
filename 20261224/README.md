@@ -4,6 +4,10 @@
 
 오전과 오후에 본인의 11/27 완성 코드를 각각 Docker로 배포합니다. 00부터 순서대로 진행합니다. 처음에는 11/27 프로젝트의 원본을 그대로 두고 배포 복사본을 만듭니다. 서버 자원 사용과 유료 질의는 수업 승인 범위에서만 진행합니다.
 
+## Windows 기본 터미널 설정
+
+Git for Windows를 설치한 뒤 VS Code에서 `project` 폴더를 엽니다. 프로젝트 설정에 따라 Windows의 새 터미널은 Git Bash를 사용합니다. 다른 셸이 열리면 VS Code에서 `Ctrl+Shift+P` → **Terminal: Select Default Profile** → **Git Bash**를 선택하고 **터미널 → 새 터미널**을 엽니다. 목록에 없으면 [Git for Windows](https://git-scm.com/download/win)를 설치한 뒤 VS Code를 다시 시작합니다. PC 명령은 Git Bash에서, SSH 접속 후의 명령은 EC2의 Ubuntu 셸에서, 컨테이너 명령은 Docker 컨테이너 안에서 실행합니다.
+
 ## 교시별 문서
 
 - [00  준비와 개인 소스 가져오기](guide/00_시작하기.md)
@@ -14,9 +18,13 @@
 - [05  AWS 비용·권한·S3](guide/05_AWS와_S3.md)
 - [06  EC2 개발환경 구축](guide/06_EC2_개발환경.md)
 - [07  CPU 배포와 DB 복원](guide/07_CPU_배포와_복원.md)
-- [08  외부 질의와 운영 검증](guide/08_최종_서비스_검증.md)
+- [08  배포 자동화와 운영 검증](guide/08_최종_서비스_검증.md)
 - [09  오류 해결과 재개](guide/09_오류해결.md)
 - [10  자원 정리와 제출](guide/10_종료와_제출.md)
+
+## 배포 자동화
+
+08번 04절에서 [실행 스크립트](project/deploy.sh)와 [Bash 작성 연습](levels/05_deploy.sh)을 사용합니다. 03~04번의 GPU 초기 구축과 07번의 CPU 복원을 한 명령으로 실행할 수 있습니다. 시작 전 실습 환경과 개인 코드 준비는 00~02번을 따르세요.
 
 ## 파일 사용법
 
