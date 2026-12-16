@@ -1,0 +1,190 @@
+"""실습 동작 검사. 제공 원천은 읽기만 하고 결과와 모의 응답은 임시 폴더에 둡니다."""
+
+import csv
+import importlib
+import io
+import json
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+from unittest.mock import patch, Mock
+import requests
+from common import support
+from common.config import TIMEOUT, SPECS
+from common.progress import select, pending
+
+module = importlib.import_module
+
+
+def response(payload, code=200):
+    r = requests.Response()
+    r.status_code = code
+    r.headers["Content-Type"] = "application/json"
+    r._content = payload if isinstance(payload, bytes) else json.dumps(payload).encode()
+    return r
+
+
+def simulated():
+    return [
+        response(
+            dict(
+                timezone="Asia/Seoul",
+                hourly_units=dict(temperature_2m="°C", precipitation="mm"),
+                hourly=dict(
+                    time=["09:00", "10:00"], temperature_2m=[3.5, 0], precipitation=[0, 1]
+                ),
+            )
+        ),
+        response(
+            {
+                "features": [
+                    {
+                        "id": "fixture",
+                        "properties": {"mag": 4.2, "place": "test", "time": 0},
+                        "geometry": {"coordinates": [14, 22, 7]},
+                    }
+                ]
+            }
+        ),
+    ]
+
+
+class Required(unittest.TestCase):
+    def test_required_sections(self):
+        """미작성 필수 번호가 있으면 전체 통과로 판정하지 않습니다."""
+        errors = pending(select())
+        self.assertFalse(errors, "\n" + "\n".join(errors))
+
+
+class Step1(unittest.TestCase):
+    def test_B01_csv(self):
+        import pandas as pd
+
+        app = module("01_data_exploration.01_data_source")
+        table = app.read_iris(support.sample("iris")[0])
+        self.assertIsInstance(table, pd.DataFrame)
+        self.assertEqual(
+            table.shape, (150, 5), "첫 줄은 메타데이터입니다. 첫 관측값도 남겨야 합니다."
+        )
+        self.assertEqual(list(table.columns), app.COLS)
+        self.assertAlmostEqual(float(table.iloc[0, 0]), 5.1)
+        self.assertEqual(int(table.duplicated().sum()), 1)
+
+    def test_B02_features(self):
+        app = module("01_data_exploration.01_data_source")
+        data = app.read_geo(support.sample("geo")[0])
+        self.assertIsInstance(data, list, "최상위 객체에서 features 목록을 꺼내 반환하세요.")
+        self.assertEqual(len(data), 58)
+        self.assertEqual(data[0]["geometry"]["type"], "MultiPolygon")
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "empty.json"
+            p.write_text('{"features":[]}', encoding="utf8")
+            self.assertEqual(app.read_geo(p), [])
+
+    def test_B03_rgb(self):
+        from PIL import Image
+
+        app = module("01_data_exploration.01_data_source")
+        d = app.inspect_image(support.sample("cat")[0])
+        self.assertEqual([d["width"], d["height"], d["channels"]], [451, 300, 3])
+        self.assertEqual(d["center_rgb"], [190, 150, 124])
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "grid.png"
+            im = Image.new("RGB", (4, 7))
+            im.putpixel((2, 3), (3, 5, 7))
+            im.save(p)
+            self.assertEqual(app.inspect_image(p)["center_rgb"], [3, 5, 7])
+
+
+class Step2(unittest.TestCase):
+    def test_BW01_BU01_request(self):
+        for index, (name, leaf) in enumerate(
+            [("weather", "02_weather"), ("usgs", "02_api_collection")]
+        ):
+            with self.subTest(source=name):
+                app = module("02_api_collection." + leaf)
+                spec = SPECS[name]
+                params = dict(spec["params"])
+                headers = {"X-Test": "fixture"}
+                r = simulated()[index]
+                with patch("requests.get", return_value=r) as get:
+                    out = app.fetch(spec["url"], params, headers)
+                self.assertIs(out, r, "응답 객체를 그대로 반환하세요.")
+                self.assertEqual(get.call_count, 1)
+                args, kw = get.call_args
+                self.assertEqual(args[0] if args else kw["url"], spec["url"])
+                self.assertEqual(args[1] if len(args) > 1 else kw["params"], spec["params"])
+                self.assertEqual(kw["headers"], {"X-Test": "fixture"})
+                self.assertEqual(kw["timeout"], TIMEOUT)
+                self.assertIs(kw["allow_redirects"], False)
+
+    def test_BW02_arrays(self):
+        app = module("02_api_collection.02_weather")
+        data = simulated()[0].json()
+        cols, rows = app.parse(data)
+        self.assertEqual(list(cols), ["time_local", "temperature_c", "precipitation_mm"])
+        self.assertEqual([list(r) for r in rows], [["09:00", 3.5, 0], ["10:00", 0, 1]])
+        data["hourly"]["time"].pop()
+        with self.assertRaises(ValueError):
+            app.parse(data)
+
+    def test_BU02_events(self):
+        app = module("02_api_collection.02_api_collection")
+        _, rows = app.parse(simulated()[1].json())
+        self.assertEqual(list(rows[0])[-3:], [14, 22, 7])
+        self.assertEqual(app.parse({"features": []})[1], [])
+        with self.assertRaises((KeyError, ValueError)):
+            app.parse({})
+
+
+class Step3(unittest.TestCase):
+    def test_BH01_BH02_html(self):
+        app = module("03_web_collection.03_web_scraping")
+        url = "https://example.invalid/docs/"
+        body = "<h1>First</h1><h1>Second</h1><a>ignore</a>" + "".join(
+            f'<a href="{i}"> L <b>{i}</b> </a>' for i in range(7)
+        )
+        result = app.extract(body.encode(), url)
+        self.assertEqual(result["heading"], "First")
+        self.assertEqual([r["href"] for r in result["links"]], list("01234"))
+        self.assertEqual(result["links"][0]["text"], "L 0")
+        empty = app.extract(b"<p>none</p>", url)
+        self.assertIsNone(empty["heading"])
+        self.assertEqual(empty["links"], [])
+
+
+class Step4(unittest.TestCase):
+    def test_BR01_new_collection(self):
+        app = module("04_collection_pipeline.collector")
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch("requests.get", side_effect=simulated()) as get,
+        ):
+            dest = Path(tmp)
+            for key, n in (("weather", 2), ("usgs", 1)):
+                row = app.collect_api(key, dest, "live")
+                self.assertEqual(row["source"], key)
+                self.assertEqual((row["status"], row["count"]), ("success", n))
+                self.assertEqual("preview_path" in row, True)
+                self.assertTrue((dest / row["raw_path"]).is_file())
+            self.assertEqual(get.call_count, 2)
+
+    def test_BR02_BR03_manifest(self):
+        app = module("04_collection_pipeline.run_collection")
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(app, "OUTPUT", Path(tmp)),
+            patch.object(support, "ROOT", Path(tmp)),
+            patch("requests.get") as get,
+        ):
+            folder, rows = app.run("offline")
+            saved = support.read_json(folder / "collection_manifest.json")
+            self.assertEqual(rows, saved)
+            self.assertEqual([row["source"] for row in saved], ["weather", "usgs", "web", "iris"])
+            self.assertEqual([row["count"] for row in saved], [None, None, 1, 150])
+            self.assertEqual(
+                [row["status"] for row in saved], ["not_run", "not_run", "success", "success"]
+            )
+            get.assert_not_called()

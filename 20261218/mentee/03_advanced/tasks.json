@@ -1,0 +1,156 @@
+[
+  {
+    "id": "A01",
+    "hour": 1,
+    "extra": false,
+    "file": "01_data_exploration/01_data_source.py",
+    "title": "Iris 측정값을 표로 읽기"
+  },
+  {
+    "id": "A02",
+    "hour": 1,
+    "extra": false,
+    "file": "01_data_exploration/01_data_source.py",
+    "title": "GeoJSON에서 지리 객체 목록 반환하기"
+  },
+  {
+    "id": "A03",
+    "hour": 1,
+    "extra": false,
+    "file": "01_data_exploration/01_data_source.py",
+    "title": "이미지 크기와 중앙 픽셀 기록하기"
+  },
+  {
+    "id": "A04",
+    "hour": 1,
+    "extra": true,
+    "file": "01_data_exploration/inspect_extra.py",
+    "title": "Excel 시트 목록과 XML 루트 확인하기"
+  },
+  {
+    "id": "A05",
+    "hour": 1,
+    "extra": true,
+    "file": "01_data_exploration/inspect_extra.py",
+    "title": "원천별 크기와 해시를 카탈로그에 기록하기"
+  },
+  {
+    "id": "AT01",
+    "hour": 2,
+    "extra": false,
+    "file": "common/utils/http_policy.py",
+    "title": "일시적인 응답만 재시도 대상으로 구분하기"
+  },
+  {
+    "id": "AW01",
+    "hour": 2,
+    "extra": false,
+    "file": "02_api_collection/02_weather.py",
+    "title": "날씨 요청을 공통 재시도 함수에 맡기기"
+  },
+  {
+    "id": "AW02",
+    "hour": 2,
+    "extra": false,
+    "file": "02_api_collection/02_weather.py",
+    "title": "같은 시각의 기온과 강수량 배열 준비하기"
+  },
+  {
+    "id": "AU01",
+    "hour": 2,
+    "extra": false,
+    "file": "02_api_collection/02_api_collection.py",
+    "title": "지진 요청을 공통 재시도 함수에 맡기기"
+  },
+  {
+    "id": "AU02",
+    "hour": 2,
+    "extra": false,
+    "file": "02_api_collection/02_api_collection.py",
+    "title": "지진 이벤트 목록을 다음 반복문에 연결하기"
+  },
+  {
+    "id": "AG01",
+    "hour": 2,
+    "extra": true,
+    "file": "02_api_collection/02_geocoding.py",
+    "title": "도시 검색 결과를 네 열로 정리하기"
+  },
+  {
+    "id": "AP01",
+    "hour": 2,
+    "extra": true,
+    "file": "02_api_collection/02_pagination.py",
+    "title": "페이지별 조회 조건을 독립적으로 만들기"
+  },
+  {
+    "id": "AP02",
+    "hour": 2,
+    "extra": true,
+    "file": "02_api_collection/02_pagination.py",
+    "title": "페이지 경계에서 중복된 미리보기 행 제거하기"
+  },
+  {
+    "id": "AH01",
+    "hour": 3,
+    "extra": false,
+    "file": "03_web_collection/03_web_scraping.py",
+    "title": "본문에서 첫 번째 제목 요소 찾기"
+  },
+  {
+    "id": "AH02",
+    "hour": 3,
+    "extra": false,
+    "file": "03_web_collection/03_web_scraping.py",
+    "title": "주소가 있는 링크를 문서 순서대로 추출하기"
+  },
+  {
+    "id": "AH03",
+    "hour": 3,
+    "extra": false,
+    "file": "03_web_collection/03_web_scraping.py",
+    "title": "상대 링크와 문서 요약 필드 추가하기"
+  },
+  {
+    "id": "AF01",
+    "hour": 3,
+    "extra": true,
+    "file": "03_web_collection/download_file.py",
+    "title": "파일 응답을 받아 ZIP 검사에 넘기기"
+  },
+  {
+    "id": "AC01",
+    "hour": 3,
+    "extra": true,
+    "file": "03_web_collection/fetch_allowed_html.py",
+    "title": "웹 수집 후보의 주소를 정규화하기"
+  },
+  {
+    "id": "AR01",
+    "hour": 4,
+    "extra": false,
+    "file": "04_collection_pipeline/collector.py",
+    "title": "소스별 요청과 해석 함수를 공통 수집기에 연결하기"
+  },
+  {
+    "id": "AR02",
+    "hour": 4,
+    "extra": false,
+    "file": "04_collection_pipeline/run_collection.py",
+    "title": "날씨와 지진의 처리 기록을 차례로 누적하기"
+  },
+  {
+    "id": "AR03",
+    "hour": 4,
+    "extra": false,
+    "file": "04_collection_pipeline/run_collection.py",
+    "title": "수집 기록을 실행별 Manifest로 저장하기"
+  },
+  {
+    "id": "AV01",
+    "hour": 4,
+    "extra": false,
+    "file": "common/utils/validation.py",
+    "title": "원천 파일 내용과 기록된 SHA-256 비교하기"
+  }
+]

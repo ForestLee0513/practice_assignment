@@ -1,0 +1,40 @@
+# Advanced · 수강생용
+
+교시 폴더에서 터미널을 열었다면 `cd ..`로 `03_advanced`에 먼저 이동하세요. 아래 명령은 모두 난이도 폴더 기준입니다.
+
+과제 번호를 검색하고 BEGIN과 END 사이의 `raise NotImplementedError(...)` 한 줄을 지우세요. 같은 들여쓰기로 필요한 코드를 작성합니다. 두 경계 주석은 남기고 저장하세요.
+
+## 4교시 · 수집 통합과 결과 검증
+
+강의 39~47쪽 · 실습 35분
+
+| 구분 | 번호 | 난이도 폴더 기준 위치 | 작성 목표 |
+|---|---|---|---|
+| 필수 | AR01 | `04_collection_pipeline/collector.py` | 소스별 요청과 해석 함수를 공통 수집기에 연결하기 |
+| 필수 | AR02 | `04_collection_pipeline/run_collection.py` | 날씨와 지진의 처리 기록을 차례로 누적하기 |
+| 필수 | AR03 | `04_collection_pipeline/run_collection.py` | 수집 기록을 실행별 Manifest로 저장하기 |
+| 필수 | AV01 | `common/utils/validation.py` | 원천 파일 내용과 기록된 SHA-256 비교하기 |
+
+**공통 폴더**　AR01~AR03에 이어 AV01도 작성합니다. 실행 후 integrity_checks.json에서 소스별 무결성을 확인합니다.
+
+### 필수 실행
+
+4교시 검사는 재사용하는 2·3교시 필수 구간도 함께 점검합니다.
+
+```powershell
+python check.py 4
+```
+
+```powershell
+python 04_collection_pipeline/run_collection.py --mode reuse
+python 04_collection_pipeline/verify_outputs.py
+```
+
+`reuse`는 앞서 실행한 개별 API 원천을 SHA-256 검증 후 재사용하므로 불필요한 재요청이 없습니다. `--mode live`는 새 요청, `--mode snapshot`은 강사가 실제로 확보한 Snapshot, `--mode offline`은 외부 요청 없이 HTML/Iris를 검사합니다. 승인된 USGS HTML은 `--html usgs`로 선택합니다.
+`04_collection_pipeline/outputs/collection_*/collection_manifest.json`, `run_summary.json`, `catalog_evidence.csv`에서 실제 상태와 경로를 확인합니다. 부분 성공은 partial로 남깁니다. `verify_outputs.py` PASS는 파일 구조/무결성 통과이지 외부 API 수집 성공을 의미하지 않습니다.
+
+`python check.py 4`는 새 요청 경로도 모의로 검사합니다. 실제 reuse에서는 2교시 기록을 사용합니다. 앞 두 소스가 not_run이고 웹과 Iris만 success이면 전체 상태는 partial입니다. 실제 데이터와 실패 원인을 `reports/collection_report.md`와 카탈로그에 기록하세요. 마지막에 `python check.py`로 네 교시를 점검하세요.
+
+직접 확보한 원천과 HTML을 선택하려면 `python 04_collection_pipeline/run_collection.py --mode reuse --dataset-id 실제파일ID --html own --html-id 실제HTML_ID`를 사용합니다. ID는 등록한 값으로 바꾸세요.
+
+[전체 순서와 제출 문서](../README.md)
