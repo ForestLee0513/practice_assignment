@@ -50,9 +50,6 @@ python 02_data_exploration/inspect_extra.py
 
 `02_data_exploration/outputs/catalog_*/`의 extra_inspection.json과 catalog_evidence.csv를 비교합니다.
 
-### 강사 확인 포인트
-
-첫 행과 첫 측정값을 짚어 149행으로 읽히는 이유를 질문합니다. 전체 사전과 features 목록을 구별하는지 확인합니다.
 
 [전체 순서와 제출 문서](../README.md)
 

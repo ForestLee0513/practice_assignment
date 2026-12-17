@@ -25,7 +25,7 @@
 - 실제 임상 CT DICOM: TCIA LIDC-IDRI의 공개 비식별 Series 3~5개를 NBIA Data Retriever로 선택 다운로드. 임상 원본을 교육용 SC와 분리하고 검토 완료 전 배포 금지.
 - PDF·영상·Excel 추가: 공식 출처/이용조건 확인 후 문서 20~30개, 실제 촬영 영상 5~10개, XLSX 5~10개 목표. 현재는 형식 탐색용 starter이며 전체 목표량을 채운 패키지가 아닙니다.
 
-추가 확보한 자료의 메타데이터는 `metadata/acquisition_manifest.jsonl`과 `metadata/downloaded_catalog.csv`에 별도 누적됩니다. 외부 다운로드 및 임상 파일의 개인정보 검수는 실제 강사 PC에서 확인해야 합니다.
+추가 확보한 자료의 메타데이터는 `metadata/acquisition_manifest.jsonl`과 `metadata/downloaded_catalog.csv`에 별도 누적됩니다. 외부 다운로드 및 임상 파일의 개인정보 검수는 실제  PC에서 확인해야 합니다.
 
 ## 사용 원칙
 이 폴더는 강사가 제공하는 참조/대체 데이터입니다. 모든 실습에서 반드시 사용할 데이터는 아닙니다. 수강생이 확보한 승인 파일은 각 난이도 `data/raw/own/`에 등록하고, `reports/dataset_catalog.csv`에서 출처와 상태를 관리하세요. 각 난이도 README의 `register_data.py` 안내 참조. 제공 원본을 직접 수집한 데이터라고 기록하지 않습니다.

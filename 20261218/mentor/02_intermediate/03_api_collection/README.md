@@ -188,9 +188,3 @@ python 03_api_collection/03_sec.py --mode live
 - `.env`와 실제 값은 Git·제출 ZIP·보고서·캡처·채팅에서 제외합니다. `.gitignore`는 일반 압축 프로그램에 적용되지 않습니다. 폴더 전체를 압축하기 전에 숨김 파일까지 확인하세요. 키를 공유했다면 발급처에서 폐기하거나 재발급한 뒤 교체합니다.
 
 [python-dotenv 사용 안내](https://saurabh-kumar.com/python-dotenv/)
-
-### 강사 시연 순서
-
-1. 개인 키가 없는 새 실습 폴더에서 `python check_env.py`를 실행합니다. 모든 값이 비어 있어도 `python check.py 3`가 통과하는지 보여 주세요.
-2. `common/api_settings.py`의 `ENV_FILE`과 `setting`을 보고 어떤 난이도 폴더에서 어떤 값이 선택되는지 설명합니다. `dotenv_values`는 파일을 사전으로 읽으므로 무관한 항목을 프로세스 환경에 넣지 않습니다.
-3. `common/config.py`의 `headers_for`에서 SEC는 `User-Agent`, NYC 311은 선택적인 `X-App-Token`을 구성하는 흐름을 확인합니다. 네이버는 `03_api_collection/optional/03_naver_local.py`에서 두 헤더를 만듭니다. 실제 발급값이나 헤더를 프로젝터에 띄우지 마세요.

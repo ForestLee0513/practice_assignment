@@ -1,4 +1,4 @@
-"""강사 PC에서 실제 API 응답을 확보합니다. 가짜 응답을 만들지 않습니다."""
+"""PC에서 실제 API 응답을 확보합니다. 가짜 응답을 만들지 않습니다."""
 from pathlib import Path
 from datetime import datetime, timezone
 import argparse, hashlib, json, uuid, time

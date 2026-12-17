@@ -35,9 +35,6 @@ python 05_collection_pipeline/verify_outputs.py
 
 `python check.py 5`는 새 요청 경로도 모의로 검사합니다. 실제 reuse에서는 3교시 기록을 사용합니다. 앞 두 소스가 not_run이고 웹과 Iris만 success이면 전체 상태는 partial입니다. 실제 데이터와 실패 원인을 `reports/collection_report.md`와 카탈로그에 기록하세요. 마지막에 `python check.py`로 다섯 교시를 점검하세요.
 
-### 강사 확인 포인트
-
-reuse로 재호출을 피합니다. 해시 검사가 통과해도 전체 상태가 partial이 될 수 있는 이유를 네 기록과 함께 설명하게 합니다.
 
 직접 확보한 원천과 HTML을 선택하려면 `python 05_collection_pipeline/run_collection.py --mode reuse --dataset-id 실제파일ID --html own --html-id 실제HTML_ID`를 사용합니다. ID는 등록한 값으로 바꾸세요.
 
