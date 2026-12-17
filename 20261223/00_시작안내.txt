@@ -1,7 +1,0 @@
-Day04 · 2026-12-23
-1. 상위 README.md에 따라 기존 venv/DB/모델을 준비합니다.
-2. python check_environment.py 실행. --db, --model 옵션으로 실제 환경 확인.
-3. 01_basic, 02_intermediate, 03_advanced 중 하나만 선택합니다.
-4. 해당 폴더 README와 TODO_목록 및 1~8교시 README를 순서대로 확인.
-5. 5·6교시에는 별도 필수 문서 없음. DB/E5 미실행이면 not_run.
-6. 실제 권리를 확인한 경우만 --confirm-use-rights 사용.
