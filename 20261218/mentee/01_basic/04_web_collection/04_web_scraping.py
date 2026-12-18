@@ -27,7 +27,7 @@ import argparse
 USGS_URL = "https://earthquake.usgs.gov/fdsnws/event/1/"
 
 
-def source_html(choice, html_id=None):
+def source_html(choice, html_id=None, *, provided_sample_id="html", usgs_docs_url=USGS_URL):
     if choice == "own":
         from common.own_data import load_own
 
@@ -44,7 +44,7 @@ def source_html(choice, html_id=None):
         }
 
     if choice == "provided":
-        path, meta = copy_sample("html", ROOT / "data/raw/web/nginx_index.html")
+        path, meta = copy_sample(provided_sample_id, ROOT / "data/raw/web/nginx_index.html")
         return path, {
             "source_url": meta["source_url"],
             "sha256": meta["sha256"],
@@ -58,7 +58,7 @@ def source_html(choice, html_id=None):
     if (
         meta.get("approved") is not True
         or not meta.get("acquired_at")
-        or meta.get("source_url") != USGS_URL
+        or meta.get("source_url") != usgs_docs_url
         or digest(path.read_bytes()) != meta.get("sha256")
     ):
         raise ValueError("승인된 원천 HTML과 출처 메타데이터가 필요합니다.")
@@ -71,7 +71,7 @@ def source_html(choice, html_id=None):
     }
 
 
-def extract(content, base_url):
+def extract(content, base_url, *, max_links=5):
     soup = BeautifulSoup(content, "html.parser")
     # TODO 20261218-B-04-01 · 본문에서 첫 번째 제목 요소 찾기 [필수]
     # 1. soup는 이미 HTML을 해석한 객체입니다. CSS 선택자로 문서에서 처음 등장하는 h1 요소 한 개를 찾으세요.
@@ -79,22 +79,28 @@ def extract(content, base_url):
     # 3. 아래 제공 코드가 텍스트로 바꾸므로 여기서 문자열로 바꾸거나 반환하지 마세요.
     # 확인 · 제공 HTML의 첫 제목은 Welcome to nginx!입니다. h1이 없는 문서에서는 제목 값이 없더라도 링크 처리를 계속해야 합니다.
     # BEGIN 20261218-B-04-01
-    raise NotImplementedError("20261218-B-04-01 · 본문에서 첫 번째 제목 요소 찾기")
+    heading = soup.select_one("h1")
     # END 20261218-B-04-01
     # TODO 20261218-B-04-02 · 주소가 있는 링크를 문서 순서대로 추출하기 [필수]
-    # 1. soup에서 href 속성이 있는 a 요소만 찾으세요. 문서 순서대로 앞에서 최대 다섯 개를 처리합니다.
+    # 1. soup에서 href 속성이 있는 a 요소만 찾으세요. 문서 순서대로 앞에서 max_links개를 처리합니다.
     # 2. 요소마다 공백을 정리한 표시 문구를 text, 원본 href 속성값을 href로 하는 사전 하나를 만드세요.
     # 3. 사전들을 links 목록에 담으세요. 항목이 없으면 빈 목록을 유지하고 상대 주소는 이 단계에서 바꾸지 않습니다.
     # 확인 · 제공 문서는 링크 2개입니다. 주소 없는 a는 제외하고, 6개가 모두 유효하면 처음 5개만 남겨야 합니다.
     # BEGIN 20261218-B-04-02
-    raise NotImplementedError("20261218-B-04-02 · 주소가 있는 링크를 문서 순서대로 추출하기")
+    links = [
+        {"text": a.get_text(" ", strip=True), "href": a.get("href")}
+        for a in soup.select("a[href]")[:max_links]
+    ]
     # END 20261218-B-04-02
     result = {"heading": heading.get_text(" ", strip=True) if heading else None, "links": links}
 
     return result
 
 
-def collect_web(run_dir, choice="provided", html_id=None):
+def collect_web(
+    run_dir, choice="provided", html_id=None, *,
+    provided_sample_id="html", usgs_docs_url=USGS_URL, max_links=5,
+):
     row = {
         "source": "web",
         "mode": {
@@ -107,13 +113,15 @@ def collect_web(run_dir, choice="provided", html_id=None):
         "count": None,
     }
     try:
-        src, meta = source_html(choice, html_id)
+        src, meta = source_html(
+            choice, html_id, provided_sample_id=provided_sample_id, usgs_docs_url=usgs_docs_url
+        )
         content = src.read_bytes()
         row.update(meta)
         raw = run_dir / "raw" / "web_raw.html"
         write_bytes(raw, content)
         row.update(raw_path=raw.relative_to(run_dir).as_posix(), bytes=len(content))
-        result = extract(content, meta["source_url"])
+        result = extract(content, meta["source_url"], max_links=max_links)
         dest = run_dir / "extracted.json"
         write_json(dest, result)
         row.update(
