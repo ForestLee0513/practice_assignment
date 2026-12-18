@@ -19,7 +19,11 @@ def center(values):
     # 3. 결과 세 개를 위 순서의 튜플로 반환하세요. 함수 안에서 출력하거나 반올림하지 마세요.
     # 확인 · 입력이 [2, 4, 6]이면 세 값은 차례로 4, 4, 2입니다.
     # BEGIN 20261218-B-01-01
-    raise NotImplementedError("20261218-B-01-01 · 평균·중앙값·표본 표준편차 계산하기")
+    average = mean(values)
+    middle = median(values)
+    sample_stddev = stdev(values)
+
+    return average, middle, sample_stddev
     # END 20261218-B-01-01
 
 
@@ -31,7 +35,14 @@ def delay(values, limit):
     # 3. 건수와 백분율을 순서대로 묶어 반환하세요. 문자열이나 % 기호를 넣지 마세요.
     # 확인 · [100, 210, 210, 220]에 기준 210을 적용하면 1건, 25%입니다.
     # BEGIN 20261218-B-01-02
-    raise NotImplementedError("20261218-B-01-02 · 기준을 넘긴 건수와 백분율 구하기")
+    exceed_count = 0
+    for value in values:
+        if value > limit:
+            exceed_count += 1
+
+    exceed_pct = exceed_count / len(values) * 100
+
+    return exceed_count, exceed_pct
     # END 20261218-B-01-02
 
 
@@ -59,7 +70,14 @@ def scenarios(values, limit, replacement, other_limit):
     # 4. changed_limit에는 원래 values와 새 기준 other_limit을 사용합니다. 앞 단계에서 바꾼 목록을 재사용하면 두 조건이 섞입니다.
     # 확인 · 수업 예시의 changed_limit에는 900 ms가 다시 포함되고 210 ms는 초과 건수에서 빠집니다.
     # BEGIN 20261218-B-01-03
-    raise NotImplementedError("20261218-B-01-03 · 측정값과 기준을 독립적으로 변경하기")
+    changed_value_list = values.copy()
+    changed_value_list[-1] = replacement
+
+    return {
+        "baseline": summarize(values, limit),
+        "changed_value": summarize(changed_value_list, limit),
+        "changed_limit": summarize(values, other_limit),
+    }
     # END 20261218-B-01-03
 
 
