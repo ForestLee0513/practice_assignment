@@ -9,7 +9,7 @@ DATASET = ROOT.parents[1] / "semester_02_datasets"
 EXPLORE_OUTPUT = ROOT / "02_data_exploration" / "outputs"
 API_OUTPUT = ROOT / "03_api_collection" / "outputs"
 WEB_OUTPUT = ROOT / "04_web_collection" / "outputs"
-PIPELINE_OUTPUT = ROOT / "05_collection_pipeline" / "outputs"
+PIPELINE_OUTPUT = ROOT / "05_collection_pipeline" / "output"
 OUTPUT = API_OUTPUT  # 개별 API 최신 결과 포인터
 REPORTS = ROOT / "reports"
 
