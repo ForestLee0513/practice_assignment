@@ -3,3 +3,5 @@ __pycache__/
 .env
 outputs/
 data/raw/
+
+/05_collection_pipeline/output/
