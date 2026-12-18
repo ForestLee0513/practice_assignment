@@ -11,7 +11,7 @@ sys.path.insert(0, str(_ROOT))
 import requests
 from common.config import SPECS, TIMEOUT
 from common.support import mode_parser
-from common.api_core import individual, collect_api
+from common.api_core import individual
 
 NAME = "weather"
 
@@ -23,7 +23,9 @@ def fetch(url, params, headers):
     # 3. 본문을 JSON으로 바꾸기 전의 응답 객체를 그대로 반환하세요. 상태·원천 저장과 본문 해석은 공통 코드가 이어서 수행합니다.
     # 확인 · 3교시 검사에서 조회 조건, 헤더, 제한 시간과 반환 객체를 대조합니다. 모의 요청 한 건으로 설정을 확인하세요.
     # BEGIN 20261218-B-03-03
-    raise NotImplementedError("20261218-B-03-03 · 서울 날씨 예보 요청 보내기")
+    return requests.get(
+        url, params=params, headers=headers, timeout=TIMEOUT, allow_redirects=False
+    )
     # END 20261218-B-03-03
 
 
@@ -34,7 +36,8 @@ def parse(data):
     # 3. 아래 제공 코드가 길이와 단위를 검사하고 행을 만듭니다. 이 구간에서는 세 변수를 만든 뒤 다음 줄로 진행하세요.
     # 확인 · 세 길이가 같아야 합니다. 기온 단위는 °C, 강수량은 mm, 시간대는 Asia/Seoul입니다. 0 mm도 유효한 값입니다.
     # BEGIN 20261218-B-03-04
-    raise NotImplementedError("20261218-B-03-04 · 같은 시각의 기온과 강수량 배열 준비하기")
+    hourly = data["hourly"]
+    times, temp, rain = hourly["time"], hourly["temperature_2m"], hourly["precipitation"]
     # END 20261218-B-03-04
     if not all(isinstance(a, list) for a in (times, temp, rain)) or not (
         len(times) == len(temp) == len(rain)
@@ -43,7 +46,7 @@ def parse(data):
     units = data.get("hourly_units", {})
     if units.get("temperature_2m") != "°C" or units.get("precipitation") != "mm":
         raise ValueError("Unexpected weather units")
-    if data.get("timezone") != "Asia/Seoul":
+    if data.get("timezone") != SPECS[NAME]["params"]["timezone"]:
         raise ValueError("Unexpected timezone")
     return ["time_local", "temperature_c", "precipitation_mm"], list(
         zip(times, temp, rain, strict=True)
