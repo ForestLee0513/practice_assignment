@@ -1,36 +1,61 @@
-"""실습 05 · 수집 모듈과 통합 실행 사이의 연결."""
+"""실습 05 · 소스별 수집 요청과 결과 저장."""
 
-# VS Code에서 이 파일을 직접 실행해도 난이도 공통 모듈을 찾습니다.
 import sys
-from pathlib import Path as _Path
+from importlib import import_module
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from uuid import uuid4
 
-_ROOT = _Path(__file__).resolve().parents[1]
+_ROOT = Path(__file__).resolve().parents[1]
 if str(_ROOT) in sys.path:
     sys.path.remove(str(_ROOT))
 sys.path.insert(0, str(_ROOT))
-import importlib
-from common.support import replay
+
 from common.api_core import collect_api as execute_api
-from common.config import SPECS
+from common.support import replay, safe_relative, write_json
 
-weather = importlib.import_module("03_api_collection.03_weather")
-earthquake = importlib.import_module("03_api_collection.03_api_collection")
-collect_web = importlib.import_module("04_web_collection.04_web_scraping").collect_web
-from importlib import import_module
-
-collect_file = import_module("05_collection_pipeline.file_collector").collect_file
+weather = import_module("05_collection_pipeline.collect.weather.collector")
+usgs = import_module("05_collection_pipeline.collect.usgs.collector")
+web = import_module("05_collection_pipeline.collect.web.collector")
+local_file = import_module("05_collection_pipeline.collect.local_file.collector")
 
 
-def collect_api(name, run_dir, mode):
+def store_request(output, collect, *args):
+    request_id = str(uuid4())
+    output.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=output, prefix=".request-") as tmp:
+        work = Path(tmp)
+        artifacts = work / request_id
+        artifacts.mkdir()
+        row = collect(work, *args)
+        row["request_id"] = request_id
+        row["metadata_path"] = f"{request_id}/metadata.json"
+        for key in ("raw_path", "preview_path"):
+            if row.get(key):
+                source = safe_relative(work, row[key])
+                source.rename(artifacts / source.name)
+                row[key] = f"{request_id}/{source.name}"
+        write_json(artifacts / "metadata.json", row)
+        artifacts.rename(output / request_id)
+    return row
+
+
+def collect_api(name, output, mode):
     if mode == "reuse":
-        return replay(name, run_dir)
-    modules = {"weather": weather, "usgs": earthquake}
-    module = modules[name]
-    # TODO 20261218-B-05-01 · 소스별 요청과 해석 함수를 공통 수집기에 연결하기 [필수]
-    # 1. 위에서 name으로 선택한 module에는 요청용 fetch와 본문 해석용 parse가 있습니다. 두 함수는 아직 실행하지 마세요.
-    # 2. execute_api에 소스 이름, 실행 폴더, 실행 모드, 두 함수 자체를 순서대로 전달합니다. preview를 켜서 파생 CSV도 남기세요.
-    # 3. 공통 수집기가 주는 소스 한 건의 기록 사전을 반환하세요. 위의 reuse 분기는 그대로 두세요.
-    # 확인 · reuse에서는 이 코드에 도달하지 않습니다. 5교시 모의 검사에서 요청과 해석이 모두 실행되고 기록 한 건이 반환되는지 확인하세요.
-    # BEGIN 20261218-B-05-01
-    raise NotImplementedError("20261218-B-05-01 · 소스별 요청과 해석 함수를 공통 수집기에 연결하기")
-    # END 20261218-B-05-01
+        return store_request(output, lambda folder: replay(name, folder))
+    module = {"weather": weather, "usgs": usgs}[name]
+
+    def collect(folder):
+        # BEGIN 20261218-B-05-01
+        return execute_api(name, folder, mode, module.fetch, module.parse, preview=True)
+        # END 20261218-B-05-01
+
+    return store_request(output, collect)
+
+
+def collect_web(output, choice=None, html_id=None):
+    return store_request(output, web.collect_web, choice, html_id)
+
+
+def collect_file(output, dataset_id=None):
+    return store_request(output, local_file.collect_file, dataset_id)
