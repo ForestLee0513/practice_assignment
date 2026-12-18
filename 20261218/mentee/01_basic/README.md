@@ -71,7 +71,7 @@ python 02_data_exploration/02_data_source.py
 
 **추가 원천 확인**　같은 명령이 Dry Bean도 읽습니다. `dry_bean`에서 `rows`, `feature_count`, `class_counts`의 품종 수를 확인하고 `reports/dataset_catalog.csv`의 `dry_bean` 행에 원본 출처, 작업 복사본 경로, 바이트 수, SHA-256과 중복 검토 결과를 기록하세요. `data/raw/files/Dry_Bean_Dataset.xlsx`를 12/21까지 보관합니다. `Citation_Request`는 인용 안내이므로 건수에서 제외합니다.
 
-`02_data_exploration/outputs/inspect_*/inspection.json`에서 Iris 150행·5열, 지리 객체 58건, 사진 451×300과 3채널을 확인합니다. GeoJSON은 도시 좌표 예시입니다. 3교시 지진 관측 파일과 구별하세요. `reports/data_collection_plan.md`의 계획과 `common/config.py`의 설정이 일치해야 합니다. 공식 URL이 있는 추가 데이터 후보 1개를 조사하고 `reports/source_review.md`와 `reports/dataset_catalog.csv`에 기록하세요.
+`02_data_exploration/outputs/inspect_*/inspection.json`에서 Iris 150행·5열, 지리 객체 58건, 사진 451×300과 3채널을 확인합니다. GeoJSON은 도시 좌표 예시입니다. 3교시 지진 관측 파일과 구별하세요. `reports/data_collection_plan.md`의 계획과 API별 설정이 일치해야 합니다. 날씨와 지진의 조회 조건은 `05_collection_pipeline/collect/<도메인>/config.json`에 있습니다. 공식 URL이 있는 추가 데이터 후보 1개를 조사하고 `reports/source_review.md`와 `reports/dataset_catalog.csv`에 기록하세요.
 
 ## 3교시 · 공개 API 요청과 응답 검증
 
@@ -186,7 +186,7 @@ python 05_collection_pipeline/verify_outputs.py
 ```
 
 `reuse`는 앞서 실행한 개별 API 원천을 SHA-256 검증 후 재사용하므로 불필요한 재요청이 없습니다. `--mode live`는 새 요청, `--mode snapshot`은 강사가 실제로 확보한 Snapshot, `--mode offline`은 외부 요청 없이 HTML/Iris를 검사합니다. 승인된 USGS HTML은 `--html usgs`로 선택합니다.
-`05_collection_pipeline/outputs/collection_*/collection_manifest.json`, `run_summary.json`, `catalog_evidence.csv`에서 실제 상태와 경로를 확인합니다. 부분 성공은 partial로 남깁니다. `verify_outputs.py` PASS는 파일 구조/무결성 통과이지 외부 API 수집 성공을 의미하지 않습니다.
+`05_collection_pipeline/output/<실행 UUID>/`의 `collection_manifest.json`, `run_summary.json`, `catalog_evidence.csv`에서 실제 수집 상태와 경로를 확인합니다. 부분 성공은 `partial`로 남깁니다. `verify_outputs.py`는 파일 구조와 무결성을 검사합니다.
 
 `python check.py 5`는 새 요청 경로도 모의로 검사합니다. 실제 reuse에서는 3교시 기록을 사용합니다. 앞 두 소스가 not_run이고 웹과 Iris만 success이면 전체 상태는 partial입니다. 실제 데이터와 실패 원인을 `reports/collection_report.md`와 카탈로그에 기록하세요. 마지막에 `python check.py`로 다섯 교시를 점검하세요.
 
@@ -229,7 +229,7 @@ python 05_collection_pipeline/verify_outputs.py
 3. CSV는 기본 UTF-8(또는 BOM), 쉼표, 첫 행 헤더입니다. 필요하면 `--encoding cp949`, `--delimiter ";"`, `--no-header`를 지정합니다. JSON 배열이 중첩되면 `--records-key data.items`처럼 배열 경로를 지정합니다. 확장자와 형식이 다른 경우 `--format`을 명시합니다.
 4. `python 02_data_exploration/02_data_source.py --own my_csv my_json my_image`처럼 **실제로 등록한 ID**를 지정합니다. 등록된 ID만 실행하면 강사 제공 파일을 읽지 않습니다. 한 개 ID만 선택해도 됩니다. 수강생은 먼저 핵심 TODO를 완성하고 직접 확보 데이터로 확장합니다.
 5. 직접 저장한 HTML도 같은 등록 도구로 `--id my_html --format html`을 지정한 뒤 `python 04_web_collection/04_web_scraping.py --html own --html-id my_html` 실행. 자동 방문하지 않으며 공식 출처 URL을 기준으로 상대 링크를 해석합니다.
-6. `python 05_collection_pipeline/run_collection.py --mode reuse --dataset-id my_csv --html own --html-id my_html`로 자신이 확보한 파일·HTML을 선택합니다. `--mode offline`이면 API는 미실행으로 기록됩니다. 실제 등록된 ID로 바꾸세요. API의 요청 조건은 `common/config.py`에서 변경하며 계획서와 일치시킵니다.
+6. `python 05_collection_pipeline/run_collection.py --mode reuse --dataset-id my_csv --html own --html-id my_html`로 자신이 확보한 파일·HTML을 선택합니다. `--mode offline`이면 API는 미실행으로 기록됩니다. 실제 등록된 ID로 바꾸세요. 날씨와 지진의 요청 조건은 `05_collection_pipeline/collect/<도메인>/config.json`에서 변경하며 계획서와 일치시킵니다.
 7. 원천은 `data/raw/own/<ID>/original.*`와 `source.json`에 보존합니다. 같은 ID 재등록은 금지됩니다. 카탈로그에는 출처·파일 위치·해시·형식·검증 상태를 기록합니다.
 
 CSV/JSON/이미지/XLSX/XML/HTML은 구조를 해석합니다. PDF·DICOM·신호·동영상·압축 파일은 이 등록 도구에서 원천/파일 정보만 검사(파일 단위 count)하며 자세한 디코딩·품질관리는 후속 수업 범위입니다. 기존 `view_data.py`는 배포본과 설치 패키지의 선택 예제를 구분합니다. `inspection_scope`, `count_unit`을 확인하고 파일 수와 행 수를 혼동하지 않습니다. 단일 JSON 객체는 records-key가 없으면 파일 1개로 기록됩니다. 공통 데이터셋은 읽기 전용 참조이며 원천이 실제로 없는 경우 등록된 파일로 대체합니다.
