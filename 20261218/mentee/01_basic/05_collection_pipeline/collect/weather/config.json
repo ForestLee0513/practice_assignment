@@ -1,0 +1,13 @@
+{
+  "url": "https://api.open-meteo.com/v1/forecast",
+  "params": {
+    "latitude": 37.5665,
+    "longitude": 126.978,
+    "hourly": "temperature_2m,precipitation",
+    "forecast_days": 1,
+    "timezone": "Asia/Seoul"
+  },
+  "file": "weather_raw.json",
+  "target": 24,
+  "license": "Open-Meteo CC BY 4.0; educational non-commercial API terms"
+}
