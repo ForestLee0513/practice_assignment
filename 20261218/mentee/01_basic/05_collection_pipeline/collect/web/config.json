@@ -1,0 +1,6 @@
+{
+  "default_choice": "provided",
+  "provided_sample_id": "html",
+  "usgs_docs_url": "https://earthquake.usgs.gov/fdsnws/event/1/",
+  "max_links": 5
+}
