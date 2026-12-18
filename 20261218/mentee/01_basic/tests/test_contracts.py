@@ -158,7 +158,6 @@ class Contracts(unittest.TestCase):
         from common import support
 
         with patch.object(run_collection, "OUTPUT", self.p), patch.object(support, "ROOT", self.p):
-            # run_folder의 base가 전달되므로 실제 저장은 임시 경로로 격리.
             first, rows = run("offline")
             second, _ = run("offline")
         self.assertNotEqual(first, second)
@@ -166,8 +165,10 @@ class Contracts(unittest.TestCase):
         self.assertEqual(rows[-1]["count"], 150)
         self.assertEqual(verify(first), [])
         self.assertEqual(read_json(first / "run_summary.json")["status"], "partial")
-        (first / "raw/iris.csv").write_bytes(b"tampered")
-        self.assertTrue(verify(first))
+        iris = rows[-1]
+        self.assertEqual(read_json(first.parent / iris["metadata_path"]), iris)
+        (first.parent / iris["raw_path"]).write_bytes(b"tampered")
+        self.assertIn("iris: hash mismatch", verify(first))
 
 
 if __name__ == "__main__":
