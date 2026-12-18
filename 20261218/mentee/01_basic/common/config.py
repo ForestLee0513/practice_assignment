@@ -1,34 +1,11 @@
-from pathlib import Path
+from common.support import ROOT, read_json
 from common.api_settings import email_ok, setting
 
+_COLLECT = ROOT / "05_collection_pipeline" / "collect"
+
 SPECS = {
-    "weather": {
-        "url": "https://api.open-meteo.com/v1/forecast",
-        "params": {
-            "latitude": 37.5665,
-            "longitude": 126.9780,
-            "hourly": "temperature_2m,precipitation",
-            "forecast_days": 1,
-            "timezone": "Asia/Seoul",
-        },
-        "file": "weather_raw.json",
-        "target": 24,
-        "license": "Open-Meteo CC BY 4.0; educational non-commercial API terms",
-    },
-    "usgs": {
-        "url": "https://earthquake.usgs.gov/fdsnws/event/1/query",
-        "params": {
-            "format": "geojson",
-            "starttime": "2014-01-01",
-            "endtime": "2014-01-02",
-            "minmagnitude": 4,
-            "limit": 10,
-            "orderby": "time-asc",
-        },
-        "file": "api_raw.json",
-        "target": 10,
-        "license": "USGS attribution; check source policy",
-    },
+    "weather": read_json(_COLLECT / "weather" / "config.json"),
+    "usgs": read_json(_COLLECT / "usgs" / "config.json"),
     "geo": {
         "url": "https://geocoding-api.open-meteo.com/v1/search",
         "params": {"name": "Seoul", "count": 5, "language": "ko", "countryCode": "KR"},
