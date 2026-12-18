@@ -1,0 +1,8 @@
+{
+  "sample_id": "iris",
+  "raw_filename": "iris.csv",
+  "encoding": "utf-8",
+  "delimiter": ",",
+  "target": 150,
+  "columns": 5
+}
