@@ -34,7 +34,7 @@ def read_iris(path):
     # 3. 완성한 표를 df에 담아 DataFrame으로 반환하세요. 출력만 하면 호출부에서 행 수를 셀 수 없습니다.
     # 확인 · 제공 파일에서 크기는 150행·5열이고 첫 행의 첫 값은 5.1입니다. 149행이면 첫 측정값이 빠졌습니다.
     # BEGIN 20261218-B-02-01
-    raise NotImplementedError("20261218-B-02-01 · Iris 측정값을 표로 읽기")
+    return pd.read_csv(path, skiprows=1, header=None, names=COLS)
     # END 20261218-B-02-01
 
 
@@ -46,7 +46,8 @@ def read_geo(path):
     # 확인 · 제공 파일에서 목록 길이는 58, 첫 지점의 유형은 Point입니다. coordinates의 두 값은 순서대로 경도와 위도입니다. 정수 인덱스 0에서 오류가 나면 반환 자료형을 확인하세요.
     # 도시 58건 중 첫 지점은 서울입니다. geometry와 properties를 유지하고 입력 파일은 수정하지 마세요.
     # BEGIN 20261218-B-02-02
-    raise NotImplementedError("20261218-B-02-02 · GeoJSON에서 지리 객체 목록 반환하기")
+    with open(path, encoding="utf-8") as source:
+        return json.load(source)["features"]
     # END 20261218-B-02-02
 
 
@@ -59,7 +60,13 @@ def inspect_image(path):
         # 3. width, height, channels는 정수, center_rgb는 빨강·초록·파랑 순서의 정수 목록으로 담은 사전을 반환하세요.
         # 확인 · 제공 PNG의 크기는 451×300, 채널은 3개입니다. 좌표 (225, 150)의 색상값은 [190, 150, 124]입니다.
         # BEGIN 20261218-B-02-03
-        raise NotImplementedError("20261218-B-02-03 · 이미지 크기와 중앙 픽셀 기록하기")
+        width, height = rgb.size
+        return {
+            "width": width,
+            "height": height,
+            "channels": len(rgb.getbands()),
+            "center_rgb": list(rgb.getpixel((width // 2, height // 2))),
+        }
         # END 20261218-B-02-03
 
 
