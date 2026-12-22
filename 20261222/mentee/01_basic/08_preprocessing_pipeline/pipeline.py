@@ -38,7 +38,7 @@ def run_pipeline(root=ROOT,output_root=None):
             #    순서로 전달해 반환값을 result에 담으세요. 현재 경로 등록은 아래 코드가 처리합니다.
             # [확인] 새 통합 폴더의 stages에 7개 폴더가 있고 각 stage_manifest.json의
             #    status가 completed인지 보세요.
-            raise NotImplementedError("20261222-B-08-01: TODO 완성 후 다시 실행")
+            result = execute_stage(ctx, n, stage_out, previous)
             # END TODO 20261222-B-08-01
             previous[n]=stage_out
             m['stages'][str(n)]={'folder':stage_out.relative_to(out).as_posix(),'status':'completed','manifest_sha256':sha256(stage_out/'stage_manifest.json')}
@@ -50,7 +50,8 @@ def run_pipeline(root=ROOT,output_root=None):
         #    다른 상태이거나 오류가 있으면 내보내기 전에 ValueError로 중단하세요.
         # [확인] 허용되지 않은 상태와 오류가 있는 경우 모두 최종 복사가 시작되지 않아야 합니다. 정상
         #    결과에서도 training_approved는 거짓입니다.
-        raise NotImplementedError("20261222-B-08-02: TODO 완성 후 다시 실행")
+        if result["status"] != "review_required" or result["errors"] != []:
+            raise ValueError("품질검증 실패: 최종 산출물을 내보낼 수 없습니다.")
         # END TODO 20261222-B-08-02
         if code_signature(root) != m["practice_code_sha256"]:
             raise ValueError("실행 중 과제 코드 변경 · 8교시 재실행 필요")
