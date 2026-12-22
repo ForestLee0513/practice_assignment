@@ -36,7 +36,7 @@ def read_review(path,known_names):
             #    목록을 parts에 담으세요. 아래에서 개수와 정수 변환을 처리합니다.
             # [확인] 2 / Cat을 넣으면 두 항목은 문자열 2와 Cat입니다. labels.csv의
             #    class_id와 label이 따로 기록되는지 보세요.
-            raise NotImplementedError("20261222-B-06-01: TODO 완성 후 다시 실행")
+            parts = [part.strip() for part in str(pair).split("/")]
             # END TODO 20261222-B-06-01
             if len(parts)!=2:raise ValueError(f'{name}: class_id / label 형식으로 작성하세요.')
             cid=int(parts[0]);label=parts[1]
@@ -47,7 +47,8 @@ def read_review(path,known_names):
             #    파일명을 포함한 ValueError로 중단하세요.
             # [확인] 2 / Cat은 통과하고 2 / Dog와 99 / Cat은 거부되어야 합니다. 라벨 이름만
             #    검사하지 마세요.
-            raise NotImplementedError("20261222-B-06-02: TODO 완성 후 다시 실행")
+            if CLASSES.get(cid) != label:
+                raise ValueError(f"{name}: 분류 번호와 라벨 이름이 일치하지 않습니다.")
             # END TODO 20261222-B-06-02
             if name == 'chelsea.png' and state != 'excluded' and cid != 2:
                 raise ValueError('공통 이미지의 분류가 다릅니다. 5교시 원본과 검수표 B8을 대조하세요.')
