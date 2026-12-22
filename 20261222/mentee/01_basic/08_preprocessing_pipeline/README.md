@@ -1,5 +1,25 @@
 # 8교시 · 전처리 통합과 결과 인계
 
+## practice_data 실행
+
+기본 실행은 이 날짜 폴더의 `practice_data`를 사용합니다.
+
+```bash
+python 08_preprocessing_pipeline/main.py
+python 08_preprocessing_pipeline/verify_outputs.py
+```
+
+1. **raw** — `practice_data/documents`와 `practice_data/vision`을 읽습니다.
+2. **inspect / route** — 문서·OCR 비교 자료·사진의 형식을 분류합니다. 사진 경로, 클래스, SHA-256을 `vision/sources.csv`와 대조합니다.
+3. **parse / decode** — 텍스트 PDF의 내장 텍스트를 읽고 스캔 PDF의 네 페이지는 4교시의 OpenCV 회색조·Otsu 전처리와 pytesseract 영문 OCR로 처리합니다. HTML 표와 Excel 검수표를 구조화하고, OpenCV로 동물 사진의 RGB 픽셀을 읽어 224×224 PNG로 저장합니다. OCR 비교 이미지 네 장은 같은 두 전처리 방식으로 인식하고, 참조 문자열 대비 CER·WER을 별도 기록합니다.
+4. **validate / export** — 원천 해시, PDF 페이지 및 텍스트, Chunk 원문 위치, 이미지와 후보 라벨을 검증합니다. 성공 결과만 `outputs/latest.json`에 등록합니다.
+
+다른 입력 위치는 두 명령에 동일한 `--raw 경로`를 전달합니다. Tesseract의 영문 언어 데이터 위치를 지정하려면 실행 시 `--tessdata 경로`를 사용합니다.
+
+결과는 보충 실습 단위로 보관합니다. 문서와 Chunk는 12/23 인계 건수에서 제외하며, 이미지 출처와 이용 조건은 함께 저장된 `vision_sources.csv`에 기록됩니다. 사진 라벨은 출처표에서 얻은 검수 후보입니다.
+
+## 공통 교재 데이터 실행
+
 - 강의자료 69~77p, 실습 안내 77p
 - 기본 · TODO 2개 · [난이도별 실행 순서](../README.md) · [과제 목록](../TODO_목록.md)
 
@@ -27,7 +47,7 @@
 터미널에서 `01_basic` 폴더를 열고 실행하세요. 구현 파일은 pipeline.py이며 실행 진입점은 main.py입니다.
 
 ```bash
-python 08_preprocessing_pipeline/main.py
+python 08_preprocessing_pipeline/main.py --course-defaults
 python 08_preprocessing_pipeline/verify_outputs.py
 ```
 
