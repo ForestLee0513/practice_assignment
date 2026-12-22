@@ -4,7 +4,6 @@ import argparse
 from collections import Counter
 import json
 from pathlib import Path
-import shutil
 import sys
 from tempfile import NamedTemporaryFile
 
@@ -34,34 +33,36 @@ def classify_pdf(document):
 
         # Image bounding boxes use unrotated coordinates, including on rotated pages.
         bounds = page.rect * page.derotation_matrix
-        has_scan |= any(
+        has_scan |= sum(
             (pymupdf.Rect(image["bbox"]) & bounds).get_area()
-            >= bounds.get_area() * SCAN_IMAGE_COVERAGE
             for image in page.get_image_info()
-        )
+        ) >= bounds.get_area() * SCAN_IMAGE_COVERAGE
 
     if has_text and has_scan:
         return "hybrid", page_texts
     return ("vector" if has_text else "image"), page_texts
 
 
-def isolate_hybrid(source, hybrid_dir):
-    destination = hybrid_dir / source.name
-    index = 1
-    while destination.exists():
-        destination = hybrid_dir / f"{source.stem}_{index}{source.suffix}"
-        index += 1
-    shutil.move(source, destination)
-    return destination
-
-
-def process_pdf(source, output_dir, hybrid_dir, language, tessdata):
+def process_pdf(source, output_dir, language, tessdata):
     with pymupdf.open(source) as document:
         if not document.is_pdf or document.needs_pass or not len(document):
             raise ValueError("페이지를 읽을 수 있는 PDF가 아닙니다.")
 
         pdf_type, page_texts = classify_pdf(document)
-        if pdf_type == "image":
+        if pdf_type == "hybrid":
+            from hybrid_layout import parse_hybrid_page
+
+            pages = []
+            for page in document:
+                try:
+                    content = parse_hybrid_page(page, language, tessdata)
+                except (OSError, RuntimeError) as error:
+                    raise RuntimeError(f"{page.number + 1}쪽 처리 실패: {error}") from error
+                text = "\n".join(item["text"] for item in content if item["type"] == "text")
+                pages.append({"page_number": page.number + 1, "text": text, "content": content})
+                if len(pages) % 50 == 0:
+                    print(f"{source.name}: {len(pages)}/{len(document)}쪽 처리", flush=True)
+        elif pdf_type == "image":
             for page in document:
                 if page.get_bboxlog():
                     for dpi in (300, 200):
@@ -73,19 +74,18 @@ def process_pdf(source, output_dir, hybrid_dir, language, tessdata):
                             page_texts[page.number] = text
                             break
 
-    if pdf_type == "hybrid":
-        destination = isolate_hybrid(source, hybrid_dir)
-        print(f"{source.name} → 하이브리드 PDF (hybrid): {destination}")
-        return
+    if pdf_type != "hybrid":
+        pages = [
+            {"page_number": number, "text": text}
+            for number, text in enumerate(page_texts, start=1)
+        ]
+    methods = {"image": "ocr", "vector": "embedded_text", "hybrid": "mixed"}
 
     result = {
         "source_file": source.name,
         "pdf_type": pdf_type,
-        "extraction_method": "ocr" if pdf_type == "image" else "embedded_text",
-        "pages": [
-            {"page_number": number, "text": text}
-            for number, text in enumerate(page_texts, start=1)
-        ],
+        "extraction_method": methods[pdf_type],
+        "pages": pages,
     }
     destination = output_dir / f"{source.stem}.json"
     with NamedTemporaryFile(
@@ -115,16 +115,22 @@ def main():
         directory.mkdir(parents=True, exist_ok=True)
 
     sources = sorted(
-        path for path in input_dir.iterdir() if path.is_file() and path.suffix.lower() == ".pdf"
+        path for directory in (input_dir, hybrid_dir) for path in directory.iterdir()
+        if path.is_file() and path.suffix.lower() == ".pdf"
     )
     if not sources:
         print(f"입력 PDF가 없습니다. {input_dir}에 PDF를 넣어 주세요.")
 
     exit_code = 0
+    output_stems = Counter(path.stem for path in sources)
     for source in sources:
         try:
-            process_pdf(source, output_dir, hybrid_dir, args.ocr_lang, args.tessdata)
-        except (OSError, ValueError, RuntimeError) as error:
+            destination_dir = output_dir
+            if output_stems[source.stem] > 1:
+                destination_dir = output_dir / source.parent.name
+                destination_dir.mkdir(exist_ok=True)
+            process_pdf(source, destination_dir, args.ocr_lang, args.tessdata)
+        except (OSError, ValueError, RuntimeError, ImportError) as error:
             print(f"{source.name}: {error}", file=sys.stderr)
             exit_code = 1
     return exit_code
