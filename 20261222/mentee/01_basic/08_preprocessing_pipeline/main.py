@@ -2,8 +2,8 @@
 from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from common.runtime import load_stage
+from practice_pipeline import main
 if __name__=='__main__':
-    try:load_stage(8).run_pipeline()
+    try:main()
     except Exception as e:
         print(f'{type(e).__name__}: {e}',file=sys.stderr);raise SystemExit(1)
