@@ -1,15 +1,138 @@
-"""2교시: 강의 17~22p의 PDF 페이지, Block, Biber 표 규칙을 구현합니다."""
-from pathlib import Path
-import sys
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from common.runtime import *
-from common.plotting import plt,save_plot
-import pymupdf
-import numpy as np
-from matplotlib.patches import Rectangle
+"""Classify PDFs and save their page text as JSON."""
+
+import argparse
 from collections import Counter
+import json
+from pathlib import Path
+import shutil
+import sys
+from tempfile import NamedTemporaryFile
+
+import pymupdf
+
+
+DATA_DIR = Path(__file__).resolve().parent / "data"
+SCAN_IMAGE_COVERAGE = 0.5
+sys.path.insert(0, str(DATA_DIR.parent.parent))
+
+
+def classify_pdf(document):
+    page_texts = []
+    has_text = False
+    has_scan = False
+
+    for page in document:
+        # Ignore decoding placeholders and whitespace when looking for readable text.
+        text = page.get_text("text")
+        readable = bool(text.replace("\ufffd", "").replace("\x00", "").strip())
+        page_texts.append(text if readable else "")
+        has_text |= readable
+        if not readable:
+            # A truly blank page does not make a text document hybrid.
+            has_scan |= bool(page.get_bboxlog())
+            continue
+
+        # Image bounding boxes use unrotated coordinates, including on rotated pages.
+        bounds = page.rect * page.derotation_matrix
+        has_scan |= any(
+            (pymupdf.Rect(image["bbox"]) & bounds).get_area()
+            >= bounds.get_area() * SCAN_IMAGE_COVERAGE
+            for image in page.get_image_info()
+        )
+
+    if has_text and has_scan:
+        return "hybrid", page_texts
+    return ("vector" if has_text else "image"), page_texts
+
+
+def isolate_hybrid(source, hybrid_dir):
+    destination = hybrid_dir / source.name
+    index = 1
+    while destination.exists():
+        destination = hybrid_dir / f"{source.stem}_{index}{source.suffix}"
+        index += 1
+    shutil.move(source, destination)
+    return destination
+
+
+def process_pdf(source, output_dir, hybrid_dir, language, tessdata):
+    with pymupdf.open(source) as document:
+        if not document.is_pdf or document.needs_pass or not len(document):
+            raise ValueError("페이지를 읽을 수 있는 PDF가 아닙니다.")
+
+        pdf_type, page_texts = classify_pdf(document)
+        if pdf_type == "image":
+            for page in document:
+                if page.get_bboxlog():
+                    for dpi in (300, 200):
+                        ocr_page = page.get_textpage_ocr(
+                            language=language, dpi=dpi, full=True, tessdata=tessdata
+                        )
+                        text = page.get_text("text", textpage=ocr_page)
+                        if text.strip():
+                            page_texts[page.number] = text
+                            break
+
+    if pdf_type == "hybrid":
+        destination = isolate_hybrid(source, hybrid_dir)
+        print(f"{source.name} → 하이브리드 PDF (hybrid): {destination}")
+        return
+
+    result = {
+        "source_file": source.name,
+        "pdf_type": pdf_type,
+        "extraction_method": "ocr" if pdf_type == "image" else "embedded_text",
+        "pages": [
+            {"page_number": number, "text": text}
+            for number, text in enumerate(page_texts, start=1)
+        ],
+    }
+    destination = output_dir / f"{source.stem}.json"
+    with NamedTemporaryFile(
+        mode="w", encoding="utf-8", dir=output_dir, delete=False
+    ) as temporary:
+        temporary_path = Path(temporary.name)
+        try:
+            json.dump(result, temporary, ensure_ascii=False, indent=2)
+            temporary.write("\n")
+            temporary.close()
+            temporary_path.replace(destination)
+        finally:
+            temporary_path.unlink(missing_ok=True)
+    print(f"{source.name} → {pdf_type}: {destination}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--ocr-lang", default="eng", help="OCR 언어 (예: kor+eng)")
+    parser.add_argument("--tessdata", help=".traineddata 파일이 있는 폴더")
+    args = parser.parse_args()
+
+    input_dir = DATA_DIR / "input"
+    output_dir = DATA_DIR / "output"
+    hybrid_dir = DATA_DIR / "hybrid"
+    for directory in (input_dir, output_dir, hybrid_dir):
+        directory.mkdir(parents=True, exist_ok=True)
+
+    sources = sorted(
+        path for path in input_dir.iterdir() if path.is_file() and path.suffix.lower() == ".pdf"
+    )
+    if not sources:
+        print(f"입력 PDF가 없습니다. {input_dir}에 PDF를 넣어 주세요.")
+
+    exit_code = 0
+    for source in sources:
+        try:
+            process_pdf(source, output_dir, hybrid_dir, args.ocr_lang, args.tessdata)
+        except (OSError, ValueError, RuntimeError) as error:
+            print(f"{source.name}: {error}", file=sys.stderr)
+            exit_code = 1
+    return exit_code
+
 
 def pdf_pages(path):
+    from common.runtime import sha256
+
     digest=sha256(path);records=[]
     with pymupdf.open(path) as doc:
         if doc.needs_pass:raise ValueError('암호화 PDF: 권한 확인 필요')
@@ -43,6 +166,8 @@ def pdf_blocks(path,page_number):
     return blocks
 
 def version_table(path):
+    from common.runtime import BIBER_HASH, sha256
+
     if sha256(path)!=BIBER_HASH:raise ValueError('이 좌표 규칙은 제공 Biber 원천 전용')
     with pymupdf.open(path) as doc:
         words=doc[4].get_text('words',clip=pymupdf.Rect(250,100,401,615));groups={}
@@ -55,6 +180,10 @@ def version_table(path):
         return rows
 
 def draw_blocks(path,page_number,blocks,out):
+    import numpy as np
+    from common.plotting import plt, save_plot
+    from matplotlib.patches import Rectangle
+
     with pymupdf.open(path) as doc:
         page=doc[page_number-1];pix=page.get_pixmap(matrix=pymupdf.Matrix(1.3,1.3),colorspace=pymupdf.csRGB,alpha=False)
         a=np.frombuffer(pix.samples,np.uint8).reshape(pix.height,pix.width,3)
@@ -64,6 +193,9 @@ def draw_blocks(path,page_number,blocks,out):
         ax.set(title=f'Text blocks | page {page_number}',xlabel='x (pt)',ylabel='y (pt)');save_plot(fig,out)
 
 def run(ctx,out,previous):
+    from common.plotting import plt, save_plot
+    from common.runtime import BIBER_HASH, sources_of, write_csv, write_json, write_jsonl
+
     records=[];blocks=[];tables=[];order=[];repeat=[]
     for s in sources_of(ctx,'pdf'):
         p=s['path'];rec=pdf_pages(p);records.extend(rec)
@@ -93,4 +225,7 @@ def run(ctx,out,previous):
     if records:
         fig,ax=plt.subplots(figsize=(10,3.5));ax.bar(range(1,len(records)+1),[len(r['text']) for r in records]);ax.set(xlabel='Page record index',ylabel='Extracted characters',title='PDF extracted text length');save_plot(fig,out/'figures/page_lengths.png')
     return {'pdf_pages':len(records),'table_rows':max(0,len(tables)-1),'empty_pages':sum(not r['text'].strip() for r in records),'table_rule':'Biber hash only','review':'reading order/meaning not approved'}
-if __name__=='__main__':standalone(2)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
