@@ -23,7 +23,8 @@ def chunk_text(record,size=350,overlap=50):
         #    보존하세요.
         # [확인] 마지막 조각의 end는 원문 길이 이하여야 합니다. 공통 설정에서 각 조각은 350글자
         #    이내입니다.
-        raise NotImplementedError("20261222-B-07-01: TODO 완성 후 다시 실행")
+        end = min(start + size, len(text))
+        value = text[start:end]
         # END TODO 20261222-B-07-01
         # TODO 20261222-B-07-02 · 공백만 있는 조각 제외하기 [필수]
         # [입력] value는 방금 자른 원문이고 아래 조건문은 keep이라는 불리언을 사용합니다.
@@ -31,7 +32,7 @@ def chunk_text(record,size=350,overlap=50):
         #    때만 공백을 정리하고 value를 덮어쓰지 마세요.
         # [확인] 공백과 줄바꿈만 있으면 거짓, 공백 사이에 한 글자라도 있으면 참입니다.
         #    chunks.jsonl의 본문에는 원래 여백이 남아야 합니다.
-        raise NotImplementedError("20261222-B-07-02: TODO 완성 후 다시 실행")
+        keep = bool(value.strip())
         # END TODO 20261222-B-07-02
         if keep:
             cid=chunk_id(record,size,overlap,start,end)
@@ -44,7 +45,7 @@ def chunk_text(record,size=350,overlap=50):
         #    거짓이어도 전진해야 합니다. overlap은 0 이상이고 size보다 작습니다.
         # [확인] 길이가 충분한 문서에서 기본 시작점은 0, 300, 600 순서입니다. overlap이
         #    0이면 바로 이어집니다.
-        raise NotImplementedError("20261222-B-07-03: TODO 완성 후 다시 실행")
+        start = end - overlap
         # END TODO 20261222-B-07-03
         if start <= before or start > end:
             raise ValueError("20261222-B-07-03 · 다음 시작점이 전진하지 않거나 현재 끝을 넘습니다.")
