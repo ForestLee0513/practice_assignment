@@ -35,6 +35,25 @@ python 03_excel_html_parsing/parse_documents.py
 
 `sheet_profile.json`과 `report_layout_profile.json`의 병합 범위를 비교하세요. `excel_records.jsonl`은 데이터 150행, `html_documents.jsonl`은 1건입니다. HTML 본문만 PDF와 함께 7교시 입력이 됩니다.
 
+같은 실행 폴더의 `review_categories.json`에는 검수표 제목과 분류별 `name`, `all`, `pending`, `pass_candidates`가 저장됩니다. 병합 셀의 기준 값으로 2단 헤더를 읽고, 통과 후보의 계산 캐시가 비어 있으면 같은 행의 전체−검토 보류 수식을 확인해 계산합니다. 해석할 수 없는 빈 값은 JSON의 `null`로 유지합니다.
+
+`category[].pass_candidates`는 각 분류 객체에 항상 포함되는 필드입니다. 값은 통과 후보 수(정수)이며, 계산값을 얻을 수 없으면 `null`입니다.
+
+```json
+{
+  "category": [
+    {
+      "name": "bear",
+      "all": 10,
+      "pending": 0,
+      "pass_candidates": 10
+    }
+  ]
+}
+```
+
+`bulletin_document.json`은 `h1`을 제목으로 우선 사용하고 제목, 문단, 표를 본문 순서대로 `blocks`에 담습니다. 표의 헤더 셀과 데이터 셀은 각각 `th`, `td`로 표시하며, 본문 링크의 주소는 `links`에 저장합니다. 메뉴, 광고 영역, 푸터와 스타일은 본문에서 제외합니다.
+
 ## 5. 자주 틀리는 지점
 
 헤더 오류는 시트명, 제목 행 번호, 열 이름과 순서부터 확인하세요. 빈 제목은 허용되지만 빈 본문은 7교시 품질 검사에서 거부됩니다.
