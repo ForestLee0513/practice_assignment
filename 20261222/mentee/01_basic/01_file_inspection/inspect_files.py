@@ -15,7 +15,7 @@ def inspect_one(s):
     #    마세요.
     # [확인] source_inventory.csv의 bytes 열에서 nginx_index.html이
     #    615인지 대조하세요.
-    raise NotImplementedError("20261222-B-01-01: TODO 완성 후 다시 실행")
+    size = p.stat().st_size
     # END TODO 20261222-B-01-01
     # TODO 20261222-B-01-02 · 원천 내용의 지문 기록하기 [필수]
     # [입력] p와 앞에서 구한 size가 있습니다. common.runtime에 파일 해시 함수가 준비돼
@@ -24,7 +24,7 @@ def inspect_one(s):
     #    파일명을 해싱하지 마세요.
     # [확인] file_profile.json의 sha256이 64자리 16진수이고 공통 데이터 목록의
     #    값과 같은지 확인하세요.
-    raise NotImplementedError("20261222-B-01-02: TODO 완성 후 다시 실행")
+    digest = sha256(p)
     # END TODO 20261222-B-01-02
     r={'id':s['id'],'file':p.name,'kind':s['kind'],'bytes':size,'sha256':digest,'required':s['required'],'source_url':s['source_url'],'usage_review':s['usage_review'],'status':'review_required','detail':{}}
     kind=s['kind'];detail=r['detail']
