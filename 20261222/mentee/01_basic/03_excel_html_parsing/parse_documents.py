@@ -1,4 +1,5 @@
 """3교시: Excel 레코드와 HTML 본문은 서로 다른 출력으로 관리합니다."""
+from contextlib import closing
 from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
@@ -26,7 +27,7 @@ def excel_records(s):
         #    헤더 검사가 처리하게 하세요.
         # [확인] 공통 자료는 제목이 5개이고 excel_records.jsonl의 첫 데이터는
         #    excel_row가 2입니다.
-        raise NotImplementedError("20261222-B-03-01: TODO 완성 후 다시 실행")
+        headers = next(rows, None)
         # END TODO 20261222-B-03-01
         expected=s['headers']
         if headers is None or list(headers)!=expected or not expected or len(set(expected))!=len(expected):raise ValueError('Excel Header 불일치. 설정/원천 확인')
@@ -41,9 +42,59 @@ def excel_records(s):
         return records
     finally:wb.close()
 
+def parse_review_excel(path):
+    with closing(load_workbook(path, data_only=True)) as values, closing(load_workbook(path)) as formulas:
+        sheet = values.active
+        formula_sheet = formulas[sheet.title]
+        title = sheet['A1'].value
+
+        def header_value(cell):
+            for merged in sheet.merged_cells.ranges:
+                if cell.coordinate in merged:
+                    return sheet.cell(merged.min_row, merged.min_col).value
+            return cell.value
+
+        columns = {}
+        for upper, lower in zip(sheet[3], sheet[4]):
+            parent = header_value(upper)
+            child = header_value(lower)
+            key = (parent,) if parent == child else (parent, child)
+            columns[key] = upper.column
+
+        name_col = columns[('분류',)]
+        all_col = columns[('검수 대상', '전체')]
+        pending_col = columns[('검수 대상', '검토 보류')]
+        pass_col = columns[('통과 후보',)]
+        category = []
+        for row in range(5, sheet.max_row + 1):
+            name = sheet.cell(row, name_col).value
+            if name == '합계':
+                break
+            total = sheet.cell(row, all_col)
+            pending = sheet.cell(row, pending_col)
+            candidate = sheet.cell(row, pass_col)
+            if all(formula_sheet[cell.coordinate].value is None
+                   for cell in (sheet.cell(row, name_col), total, pending, candidate)):
+                continue
+            pass_count = candidate.value
+            if pass_count is None:
+                formula = formula_sheet[candidate.coordinate].value
+                if formula == f'={total.coordinate}-{pending.coordinate}' and all(
+                    type(cell.value) is int for cell in (total, pending)
+                ):
+                    pass_count = total.value - pending.value
+            category.append({
+                'name': name.strip().lower() if isinstance(name, str) else name,
+                'all': total.value,
+                'pending': pending.value,
+                'pass_candidates': pass_count,
+            })
+        return {'title': title, 'sheet': sheet.title, 'category': category}
+
+
 def parse_html(path):
     soup=BeautifulSoup(Path(path).read_bytes(),'html.parser')
-    for node in soup.select('script, style, nav, footer'):node.decompose()
+    for node in soup.select('script, style, nav, footer, aside'):node.decompose()
     body=soup.find('main') or soup.find('article') or soup.body or soup
     # TODO 20261222-B-03-02 · HTML 본문 경계 보존하기 [필수]
     # [입력] script, style, nav, footer는 제거됐고 body에는 우선순위에 따라
@@ -52,17 +103,31 @@ def parse_html(path):
     #    담으세요.
     # [확인] html_documents.jsonl의 text에 Welcome to nginx!가 남고
     #    CSS 속성은 섞이지 않았는지 확인하세요.
-    raise NotImplementedError("20261222-B-03-02: TODO 완성 후 다시 실행")
+    text = body.get_text(separator='\n', strip=True)
     # END TODO 20261222-B-03-02
     # TODO 20261222-B-03-03 · 제목이 없는 HTML 처리하기 [필수]
     # [입력] soup는 문서 전체입니다. 본문 요소 밖에 제목이 있거나 제목이 아예 없을 수 있습니다.
     # [할 일] 제목 요소가 존재하면 공백을 정리한 제목 문자열을 title에 담으세요. 존재하지 않으면 빈
     #    문자열로 두세요.
     # [확인] 제목이 없는 테스트 문서에서 title은 빈 문자열이고 본문은 유지되어야 합니다.
-    raise NotImplementedError("20261222-B-03-03: TODO 완성 후 다시 실행")
+    title_tag = body.find('h1') or soup.find('h1') or soup.title
+    title = title_tag.get_text(' ', strip=True) if title_tag else ''
     # END TODO 20261222-B-03-03
+    blocks = []
+    for node in body.select('h1, h2, h3, h4, h5, h6, p, table'):
+        if node.find_parent('table'):
+            continue
+        if node.name == 'table':
+            rows = [
+                [{'tag': cell.name, 'text': cell.get_text(' ', strip=True)}
+                 for cell in row.find_all(['th', 'td'], recursive=False)]
+                for row in node.find_all('tr') if row.find_parent('table') is node
+            ]
+            blocks.append({'tag': 'table', 'rows': rows})
+        else:
+            blocks.append({'tag': node.name, 'text': node.get_text(' ', strip=True)})
     digest=sha256(path)
-    return {'document_id':digest,'source_file':Path(path).name,'source_sha256':digest,'page_number':None,'content_type':'html_body','parser':'BeautifulSoup/html.parser','text':text,'status':'review_required','title':title,'links':[a.get('href') for a in body.select('a[href]')]}
+    return {'document_id':digest,'source_file':Path(path).name,'source_sha256':digest,'page_number':None,'content_type':'html_body','parser':'BeautifulSoup/html.parser','text':text,'status':'review_required','title':title,'links':[a.get('href') for a in body.select('a[href]')],'blocks':blocks}
 
 def run(ctx,out,previous):
     records=[];profiles=[];html=[]
@@ -72,6 +137,11 @@ def run(ctx,out,previous):
     # 강의용 보고서형 Excel은 강의자료에서 추출한 양식 사본. 학습/정형 레코드에 혼합 금지.
     sample=ctx['root']/'data/examples/report_layout.xlsx'
     if sample.is_file():write_json(out/'report_layout_profile.json',inspect_excel(sample))
+    practice = ctx['root'].parents[1] / 'practice_data' / 'documents'
+    if (practice / 'review.xlsx').is_file():
+        write_json(out / 'review_categories.json', parse_review_excel(practice / 'review.xlsx'))
+    if (practice / 'bulletin.html').is_file():
+        write_json(out / 'bulletin_document.json', parse_html(practice / 'bulletin.html'))
     write_json(out/'sheet_profile.json',profiles);write_jsonl(out/'excel_records.jsonl',records)
     write_json(out/'html_document.json',html[0] if len(html)==1 else html);write_jsonl(out/'html_documents.jsonl',html)
     return {'excel_rows':len(records),'html_documents':len(html),'note':'수식의 캐시값/병합 레이아웃은 별도 검토; 일반 표만 레코드화'}
