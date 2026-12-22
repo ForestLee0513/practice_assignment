@@ -15,7 +15,7 @@ def read_rgb(path):
     # [할 일] BGR을 RGB로 변환한 배열을 rgb에 담으세요. 높이·너비와 픽셀 자료형은 유지하세요.
     # [확인] 공통 원본의 배열 모양은 300×451×3입니다. resize_comparison.png에서
     #    원본과 털 색상도 비교하세요.
-    raise NotImplementedError("20261222-B-05-01: TODO 완성 후 다시 실행")
+    rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
     # END TODO 20261222-B-05-01
     return rgb
 
@@ -30,7 +30,8 @@ def image_transform(rgb,size=224,mode='pad'):
         #    그 외에는 선형 보간을 선택하세요. 변환한 배열을 이 분기에서 즉시 반환하세요.
         # [확인] 공통 자료의 출력은 224×224×3입니다. 기본 모드가 pad여도 비교 그림을 만들 때 이
         #    분기가 실행됩니다.
-        raise NotImplementedError("20261222-B-05-02: TODO 완성 후 다시 실행")
+        interpolation = cv2.INTER_AREA if size < min(h, w) else cv2.INTER_LINEAR
+        return cv2.resize(rgb, (size, size), interpolation=interpolation)
         # END TODO 20261222-B-05-02
     if mode=='crop':
         n=min(h,w);y=(h-n)//2;x=(w-n)//2
@@ -55,7 +56,7 @@ def save_rgb(path,rgb):
     #    저장하지 마세요.
     # [확인] images/chelsea.png가 열리는지 확인하고 image_manifest.json의
     #    path와 비교하세요.
-    raise NotImplementedError("20261222-B-05-03: TODO 완성 후 다시 실행")
+    path.write_bytes(buf.tobytes())
     # END TODO 20261222-B-05-03
 
 def compare(rgb,size,out,prefix):
