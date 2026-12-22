@@ -1,3 +1,0 @@
--r requirements_base.txt
-langchain-openai==1.8.5
-openai==3.57.0
