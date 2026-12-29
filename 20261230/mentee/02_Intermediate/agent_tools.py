@@ -1,0 +1,74 @@
+"""같은 업무를 맡는 로컬 호출과 HTTP 호출을 교체하고 LangChain Tool로 연결합니다."""
+from lab import Need
+
+import json
+import httpx
+from ai_core import Core, Table, Picture, Power, samples
+
+
+class HttpModel:
+    def __init__(self, base="http://127.0.0.1:8010"):
+        self.url = base.rstrip("/") + "/ai-core/predict"
+
+    def invoke(self, req):
+        # TODO 20261230-I-07-02 · 추론 요청을 HTTP로 보내기 [필수]
+        # req 안에는 날짜 객체도 있습니다. JSON 모드로 자료형을 바꿔 self.url에 POST하고 응답 객체를 r에 저장하세요.
+        # httpx의 json 인자, 15초 제한, 환경 프록시 미사용 옵션을 지정합니다. 아래에서 상태와 본문을 읽습니다.
+        # BEGIN 20261230-I-07-02
+        raise Need("20261230-I-07-02")
+        # END 20261230-I-07-02
+        r.raise_for_status()
+        return r.json()
+
+
+def make_tools(provider):
+    from langchain_core.tools import tool
+
+    @tool
+    def classify_table(values: dict[str,float]) -> dict:
+        """저장된 열 이름과 원 측정값으로 표 한 행을 분류합니다."""
+        return provider.invoke(Table(task="table", values=values))
+
+    @tool
+    def classify_photo(image_b64: str) -> dict:
+        """JPEG 또는 PNG 사진 한 장의 Base64로 동물 종류를 분류합니다."""
+        return provider.invoke(Picture(task="image", image_b64=image_b64))
+
+    @tool
+    def forecast_power(days: list[dict]) -> dict:
+        """연속 28일의 date와 gwh 목록으로 다음 날 전력 소비량을 예측합니다."""
+        # TODO 20261230-I-07-03 · 도구의 인자를 예측 요청으로 변환하기 [필수]
+        # forecast_power가 받은 days는 날짜와 소비량을 담은 사전 목록입니다. 업무 이름 power를 명시한 Power 객체로 검증하세요.
+        # provider의 invoke에 요청을 넘기고 응답을 그대로 반환합니다. 호출자에게 파일 경로를 받지 마세요.
+        # BEGIN 20261230-I-07-03
+        raise Need("20261230-I-07-03")
+        # END 20261230-I-07-03
+
+    return [classify_table, classify_photo, forecast_power]
+
+
+def run(provider):
+    # Tool 선택 결과를 고정해 유료 LLM 없이 전송 경로만 재현합니다.
+    tools = make_tools(provider)
+    results = []
+    for t, req in zip(tools, samples()):
+        args = req.model_dump(mode="json", exclude={"task"})
+        # TODO 20261230-I-07-04 · LangChain 도구 실제 실행하기 [필수]
+        # t는 선택된 도구 객체이고 args에는 task를 제외한 인자만 들어 있습니다. 도구의 공개 실행 메서드에 사전을 전달하세요.
+        # 반환 사전을 result에 담고 세 도구 각각의 이름과 실제 응답을 확인하세요.
+        # BEGIN 20261230-I-07-04
+        raise Need("20261230-I-07-04")
+        # END 20261230-I-07-04
+        print(t.name, result)
+        results.append(result)
+    return results
+
+
+if __name__ == "__main__":
+    import sys
+    import argparse
+    p = argparse.ArgumentParser()
+    p.add_argument("--http",action="store_true")
+    p.add_argument("--base",default="http://127.0.0.1:8010")
+    opts=p.parse_args()
+    run(HttpModel(opts.base) if opts.http else Core())
