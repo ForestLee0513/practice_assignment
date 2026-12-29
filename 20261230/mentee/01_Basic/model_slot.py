@@ -1,3 +1,12 @@
+# 7교시 · 기존 Agent의 예측 함수 연결 확인  |  수강생 · Basic
+# Git Bash 실행 경로 · C:\workspace에 압축을 푼 예시입니다. 다른 위치라면 /c/workspace만 바꾸세요.
+# 12/29 실습용 Python으로 새 Git Bash를 여세요. 첫 준비는 lab.py 상단을 따르고 명령 앞의 #은 빼세요.
+# cd "/c/workspace/Day08/mentee/01_Basic"
+# 먼저 7교시까지의 과제를 저장하세요. 7교시 수정 파일은 model_slot.py · service.py입니다.
+# python lab.py
+# python model_slot.py
+# 로컬에서 예측 연결을 확인한 뒤 existing_app.py 상단의 창 A와 창 B 순서로 HTTP를 검사하세요.
+
 """기존 Agent의 예측 전용 호출 지점에 꽂는 어댑터. 외부 요청은 기본적으로 없습니다."""
 from lab import Need
 

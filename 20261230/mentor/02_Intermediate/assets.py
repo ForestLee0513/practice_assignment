@@ -1,3 +1,12 @@
+# 수업 시작 전 / 6교시 · 공통 모델과 입력 파일 검사  |  강사 · Intermediate
+# Git Bash 실행 경로 · C:\workspace에 압축을 푼 예시입니다. 다른 위치라면 /c/workspace만 바꾸세요.
+# 12/29 실습용 Python으로 새 Git Bash를 여세요. 첫 준비는 lab.py 상단을 따르고 명령 앞의 #은 빼세요.
+# cd "/c/workspace/Day08/mentor/02_Intermediate"
+# 처음에는 lab.py 상단의 패키지 설치와 .env 준비 후 실행하세요. 6교시에는 5교시 평가 후 다시 검사합니다.
+# python assets.py
+# 공통 폴더 오류가 나면 아래 명령으로 두 경로가 보이는지 확인하세요. Day08/models를 옮기지 마세요.
+# ls ../../models/completed/table/ ../../models/completed/image/
+
 """실습의 세 모델 묶음을 찾고 인계 파일과 메타데이터를 대조합니다."""
 import hashlib
 import json

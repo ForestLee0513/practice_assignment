@@ -1,3 +1,11 @@
+# 6교시 선택 · 모델별 층 구조와 출력 크기 확인  |  강사 · Advanced
+# Git Bash 실행 경로 · C:\workspace에 압축을 푼 예시입니다. 다른 위치라면 /c/workspace만 바꾸세요.
+# 12/29 실습용 Python으로 새 Git Bash를 여세요. 첫 준비는 lab.py 상단을 따르고 명령 앞의 #은 빼세요.
+# cd "/c/workspace/Day08/mentor/03_Advanced"
+# 6교시 python ai_core.py가 성공한 뒤 실행하세요.
+# python inspect_models.py
+# 터미널에서 층별 크기를 확인하고 outputs/model_structure.json을 여세요.
+
 """6교시 뒤 선택 실행. 현재 가중치에 기준 입력을 실제로 흘려 층별 모양과 파라미터 수를 기록합니다."""
 from lab import require, save_result
 

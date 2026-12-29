@@ -16,7 +16,7 @@ LangChain Tool이 같은 HTTP 서비스를 호출하도록 실행하세요. 세 
 
 ### 20261230-I-07-01　예측 전용 호출부 교체하기 [필수]
 
-`model_slot.py` · 배포본 34행 부근에서 `20261230-I-07-01` 검색
+`model_slot.py` · 배포본 43행 부근에서 `20261230-I-07-01` 검색
 
 provider에는 고정 응답을 주는 ChatForecast 또는 실제 AI Core가 전달됩니다. req로 공통 invoke를 호출하세요. 반환 사전을 Pydantic의 Answer로 검증해 객체 answer에 담으세요. 모델명을 직접 적지 마세요.
 
@@ -28,7 +28,7 @@ answer = Answer.model_validate(provider.invoke(req))
 
 ### 20261230-I-07-02　추론 요청을 HTTP로 보내기 [필수]
 
-`agent_tools.py` · 배포본 14행 부근에서 `20261230-I-07-02` 검색
+`agent_tools.py` · 배포본 33행 부근에서 `20261230-I-07-02` 검색
 
 req 안에는 날짜 객체도 있습니다. JSON 모드로 자료형을 바꿔 self.url에 POST하고 응답 객체를 r에 저장하세요. httpx의 json 인자, 15초 제한, 환경 프록시 미사용 옵션을 지정합니다. 아래에서 상태와 본문을 읽습니다.
 
@@ -40,7 +40,7 @@ model_dump의 JSON 모드는 날짜를 문자열로 변환합니다. httpx의 js
 
 ### 20261230-I-07-03　도구의 인자를 예측 요청으로 변환하기 [필수]
 
-`agent_tools.py` · 배포본 41행 부근에서 `20261230-I-07-03` 검색
+`agent_tools.py` · 배포본 60행 부근에서 `20261230-I-07-03` 검색
 
 forecast_power가 받은 days는 날짜와 소비량을 담은 사전 목록입니다. 업무 이름 power를 명시한 Power 객체로 검증하세요. provider의 invoke에 요청을 넘기고 응답을 그대로 반환합니다. 호출자에게 파일 경로를 받지 마세요.
 
@@ -52,7 +52,7 @@ return provider.invoke(Power(task="power", days=days))
 
 ### 20261230-I-07-04　LangChain 도구 실제 실행하기 [필수]
 
-`agent_tools.py` · 배포본 58행 부근에서 `20261230-I-07-04` 검색
+`agent_tools.py` · 배포본 77행 부근에서 `20261230-I-07-04` 검색
 
 t는 선택된 도구 객체이고 args에는 task를 제외한 인자만 들어 있습니다. 도구의 공개 실행 메서드에 사전을 전달하세요. 반환 사전을 result에 담고 세 도구 각각의 이름과 실제 응답을 확인하세요.
 

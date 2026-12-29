@@ -1,3 +1,25 @@
+# 1~4교시 · 입력 창과 모델 내부 계산 관찰  |  강사 · Basic
+# Git Bash 실행 경로 · C:\workspace에 압축을 푼 예시입니다. 다른 위치라면 /c/workspace만 바꾸세요.
+# 12/29 실습용 Python으로 새 Git Bash를 여세요. 첫 준비는 lab.py 상단을 따르고 명령 앞의 #은 빼세요.
+# cd "/c/workspace/Day08/mentor/01_Basic"
+# 아래에서 지금 진행하는 교시만 실행하세요. 1~2교시는 inspect_step.py가 sequence.py를 불러옵니다.
+# [1교시] 28일 입력과 다음 날 정답  |  sequence.py
+# python inspect_step.py rnn
+# 첫 검증 정답 날짜 2015-01-01을 확인하세요. 뒤 교시의 미완성 연산은 건너뛸 수 있습니다.
+# python test_work.py 1
+# [2교시] RNN의 마지막 상태  |  sequence.py · inspect_step.py
+# python inspect_step.py rnn
+# python test_work.py 2
+# [3교시] RNN·LSTM 비교  |  sequence.py
+# python inspect_step.py lstm
+# python sequence.py --models rnn lstm --out run3
+# python test_work.py 3
+# [4교시] Transformer 포함 세 모델 비교  |  sequence.py
+# python inspect_step.py transformer
+# python sequence.py --out run4
+# python test_work.py 4
+# 학습은 교시별로 한 번만 진행하세요. 다시 학습할 때는 새 폴더명을 학습·검사·최종 평가의 --out에 똑같이 씁니다.
+
 """1교시 표본 검사와 2~4교시 순환층·어텐션 관찰을 한 명령으로 실행합니다."""
 from lab import Need
 

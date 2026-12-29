@@ -1,3 +1,11 @@
+# 8교시 · 학습·검증·교환 기록으로 보고서 초안 생성  |  강사 · Intermediate
+# Git Bash 실행 경로 · C:\workspace에 압축을 푼 예시입니다. 다른 위치라면 /c/workspace만 바꾸세요.
+# 12/29 실습용 Python으로 새 Git Bash를 여세요. 첫 준비는 lab.py 상단을 따르고 명령 앞의 #은 빼세요.
+# cd "/c/workspace/Day08/mentor/02_Intermediate"
+# 5교시 최종 시험과 8교시 통합 검사·동료 모델 검증을 마친 뒤 실행하세요.
+# python report.py --run run4
+# 다른 폴더로 학습했다면 --run 뒤에 그 이름을 쓰세요. outputs/report_*.md에서 새로 생성한 초안을 확인합니다.
+
 """개별 실행 기록만 읽어 보고서 초안을 생성합니다. 학생이 편집한 파일은 보존합니다."""
 import argparse, datetime, json
 from pathlib import Path

@@ -1,3 +1,12 @@
+# 6교시 · 표·사진 연결 명령이 공통으로 사용하는 모듈  |  강사 · Advanced
+# Git Bash 실행 경로 · C:\workspace에 압축을 푼 예시입니다. 다른 위치라면 /c/workspace만 바꾸세요.
+# 12/29 실습용 Python으로 새 Git Bash를 여세요. 첫 준비는 lab.py 상단을 따르고 명령 앞의 #은 빼세요.
+# cd "/c/workspace/Day08/mentor/03_Advanced"
+# 6교시 과제를 마친 뒤 아래 진입 파일로 확인하세요. --save를 생략하면 연결 설정을 바꾸지 않습니다.
+# python connect_project.py --bundled
+# python connect_cnn.py --bundled
+# 이 파일의 main을 위 두 명령이 호출합니다. 설정 저장과 개인 경로는 각 진입 파일 상단을 보세요.
+
 """6교시. 동봉본 또는 개인 학습 결과를 읽고 기준 요청의 재현에 성공한 설정만 저장합니다."""
 import argparse
 import json

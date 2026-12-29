@@ -1,3 +1,30 @@
+# 1~5교시 · 28일 표본에서 다음 날 전력 예측까지  |  강사 · Advanced
+# Git Bash 실행 경로 · C:\workspace에 압축을 푼 예시입니다. 다른 위치라면 /c/workspace만 바꾸세요.
+# 12/29 실습용 Python으로 새 Git Bash를 여세요. 첫 준비는 lab.py 상단을 따르고 명령 앞의 #은 빼세요.
+# cd "/c/workspace/Day08/mentor/03_Advanced"
+# 아래에서 지금 진행하는 교시만 실행하세요. 1~2교시는 inspect_step.py가 sequence.py를 불러옵니다.
+# [1교시] 28일 입력과 다음 날 정답  |  sequence.py · inspect_step.py
+# python inspect_step.py transformer
+# 첫 검증 정답 날짜 2015-01-01을 확인하세요. 뒤 교시의 미완성 연산은 건너뛸 수 있습니다.
+# python test_work.py 1
+# [2교시] RNN의 마지막 상태  |  inspect_step.py
+# python inspect_step.py rnn
+# python test_work.py 2
+# [3교시] RNN·LSTM 비교  |  sequence.py · inspect_step.py
+# python inspect_step.py lstm
+# python sequence.py --models rnn lstm --out run3
+# python test_work.py 3
+# [4교시] Transformer 포함 세 모델 비교  |  inspect_step.py
+# python inspect_step.py transformer
+# python sequence.py --out run4
+# python test_work.py 4
+# [5교시] 검증 MAE로 고른 이유를 기록한 뒤 최종 시험 한 번  |  sequence.py
+# run4/scores.json의 winner를 확인하세요. run4/test.json이 이미 있다면 --final은 건너뛰세요.
+# python sequence.py --out run4 --final
+# python test_work.py 5
+# 학습은 교시별로 한 번만 진행하세요. 다시 학습할 때는 새 폴더명을 학습·검사·최종 평가의 --out에 똑같이 씁니다.
+# 예를 들어 run4_new를 썼다면 이후 .env의 POWER_DIR=run4_new와 8교시 --source, --run도 맞추세요.
+
 """Day 08 · 모델 구조, 학습, 검증, 복원. python sequence.py --device cuda"""
 from lab import Need
 

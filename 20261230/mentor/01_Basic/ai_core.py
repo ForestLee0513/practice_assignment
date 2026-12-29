@@ -1,3 +1,14 @@
+# 6교시 · 표·사진·전력 모델 복원 및 예측  |  강사 · Basic
+# Git Bash 실행 경로 · C:\workspace에 압축을 푼 예시입니다. 다른 위치라면 /c/workspace만 바꾸세요.
+# 12/29 실습용 Python으로 새 Git Bash를 여세요. 첫 준비는 lab.py 상단을 따르고 명령 앞의 #은 빼세요.
+# cd "/c/workspace/Day08/mentor/01_Basic"
+# 6교시 시연 전 ai_core.py에서 해당 교시 해설과 구현을 확인하세요.
+# 기본 실습은 5교시 run4/test.json까지 만든 뒤 진행합니다. 다른 학습 폴더라면 .env의 POWER_DIR을 맞추세요.
+# python assets.py
+# python ai_core.py
+# python test_work.py 6
+# 기본 표·사진 모델은 Day08/models에서 읽습니다. 개인 모델로 바꾸려면 connect_project.py와 connect_cnn.py를 보세요.
+
 """모델 3종을 등록하고 요청마다 같은 invoke를 사용합니다."""
 from lab import Need
 

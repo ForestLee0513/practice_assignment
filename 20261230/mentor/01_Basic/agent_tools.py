@@ -1,3 +1,22 @@
+# 7교시 · LangChain 도구에서 예측 호출  |  강사 · Basic
+# Git Bash 실행 경로 · C:\workspace에 압축을 푼 예시입니다. 다른 위치라면 /c/workspace만 바꾸세요.
+# 12/29 실습용 Python으로 새 Git Bash를 여세요. 첫 준비는 lab.py 상단을 따르고 명령 앞의 #은 빼세요.
+# 7교시 시연 전 model_slot.py · service.py에서 해당 교시 해설과 구현을 확인하세요.
+# 창 A · 서버를 이미 켰다면 창 B로 이동하세요. 코드를 고쳤다면 Ctrl+C로 종료한 후 다시 시작하세요.
+# cd "/c/workspace/Day08/mentor/01_Basic"
+# python -m uvicorn existing_app:app --host 127.0.0.1 --port 8010
+# 창 B · 창 A에 Application startup complete가 보이면 A는 켜 두고 새 Git Bash에서 실행하세요.
+# cd "/c/workspace/Day08/mentor/01_Basic"
+# BASE=http://127.0.0.1:8010
+# curl -fsS "$BASE/reports/63"
+# curl -fsS "$BASE/ai-core/health"
+# curl -fsS "$BASE/ai-core/model-info"
+# health가 {"ready":true}이고 모델 정보가 보이면 같은 창 B에서 이어서 실행합니다.
+# python agent_tools.py --http --base "$BASE"
+# 선택 · 서버 없이 로컬 도구만 확인하려면 같은 폴더에서 이 명령만 실행합니다.
+# python agent_tools.py
+# 8010이 사용 중이면 A의 --port와 B의 BASE를 함께 변경하세요. 7교시를 마치면 창 A에서 Ctrl+C를 누르세요.
+
 """같은 업무를 맡는 로컬 호출과 HTTP 호출을 교체하고 LangChain Tool로 연결합니다."""
 import json
 import httpx

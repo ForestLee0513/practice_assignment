@@ -1,3 +1,13 @@
+# 6교시 · 기본 표·사진 모델의 신경망 구조 정의  |  수강생 · Advanced
+# Git Bash 실행 경로 · C:\workspace에 압축을 푼 예시입니다. 다른 위치라면 /c/workspace만 바꾸세요.
+# 12/29 실습용 Python으로 새 Git Bash를 여세요. 첫 준비는 lab.py 상단을 따르고 명령 앞의 #은 빼세요.
+# cd "/c/workspace/Day08/mentee/03_Advanced"
+# 6교시 과제를 저장하고 동봉한 기본 설정에서 실행하세요. ai_core.py가 이 파일의 표·사진 모델을 만듭니다.
+# python assets.py
+# python ai_core.py
+# python inspect_models.py
+# 개인 설정을 사용 중이라면 현재 연결된 모델에 따라 불러오는 구조가 달라집니다.
+
 """12월 28일과 29일 수업에서 학습한 잔차망의 구조. 이 파일은 가중치를 학습하지 않습니다.
 
 표 모델은 입력 특징에 수정량을 더하고, 사진 모델은 각 화소 위치의 특징에 수정량을 더합니다.

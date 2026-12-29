@@ -1,3 +1,19 @@
+# 공통 준비 · Python 환경과 교시별 과제 위치 확인  |  수강생 · Basic
+# Git Bash 실행 경로 · C:\workspace에 압축을 푼 예시입니다. 다른 위치라면 /c/workspace만 바꾸세요.
+# VS Code에서 아래 난이도 폴더를 열고 12/29에 torch·torchvision을 쓴 Python을 선택하세요.
+# 새 Git Bash를 열고 명령 앞의 #을 빼고 한 줄씩 입력하세요.
+# cd "/c/workspace/Day08/mentee/01_Basic"
+# pwd
+# ls sequence.py ../../models/completed/table/ ../../models/completed/image/
+# python -c "import sys, torch, torchvision; print(sys.executable, torch.__version__, torchvision.__version__)"
+# 위 명령이 실패하면 12/29의 Python 환경을 다시 선택하세요. 성공하면 최초 한 번만 준비합니다.
+# python -m pip install -r requirements.txt
+# cp -n .env.example .env
+# 환경 점검과 첫 파일 검사 · 기존 .env는 유지됩니다.
+# python lab.py
+# python assets.py
+# 이후 과제 위치만 확인할 때는 python lab.py 한 줄만 다시 실행하세요. 정답 검사는 test_work.py에서 합니다.
+
 """과제 진행 상황만 판별합니다. 실행 결과의 정확성은 교시별 확인 절차로 판단합니다."""
 import ast
 import json

@@ -1,3 +1,14 @@
+# 8교시 · 정상·오류 응답, 모델 교체와 원복 점검  |  강사 · Intermediate
+# Git Bash 실행 경로 · C:\workspace에 압축을 푼 예시입니다. 다른 위치라면 /c/workspace만 바꾸세요.
+# 12/29 실습용 Python으로 새 Git Bash를 여세요. 첫 준비는 lab.py 상단을 따르고 명령 앞의 #은 빼세요.
+# cd "/c/workspace/Day08/mentor/02_Intermediate"
+# 8교시 시연 전 check.py에서 해당 교시 해설과 구현을 확인하세요.
+# 로컬 통합 검사 · 별도 서버를 띄울 필요가 없습니다.
+# python check.py --full
+# 교시 전체 점검을 하려면 다음 한 줄로도 같은 통합 검사가 실행됩니다. 두 번 실행할 필요는 없습니다.
+# python test_work.py 8
+# outputs/verification.json에서 오류 입력과 원복 결과를 확인하세요.
+
 """로컬 추론과 FastAPI, 선택적으로 실제 LangChain 및 MCP 결과를 대조합니다."""
 from lab import Need
 

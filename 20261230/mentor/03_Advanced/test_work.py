@@ -1,3 +1,20 @@
+# 1~8교시 · 현재 교시의 과제와 결과 검사  |  강사 · Advanced
+# Git Bash 실행 경로 · C:\workspace에 압축을 푼 예시입니다. 다른 위치라면 /c/workspace만 바꾸세요.
+# 12/29 실습용 Python으로 새 Git Bash를 여세요. 첫 준비는 lab.py 상단을 따르고 명령 앞의 #은 빼세요.
+# cd "/c/workspace/Day08/mentor/03_Advanced"
+# 앞선 교시까지 저장한 뒤 해당 교시 한 줄만 실행하세요. 3~5교시 학습·평가 명령은 sequence.py 상단에 있습니다.
+# python test_work.py 1  # 1교시 · 표본 확인
+# python test_work.py 2  # 2교시 · RNN 확인
+# python test_work.py 3  # 3교시 · run3 학습 후
+# python test_work.py 4  # 4교시 · run4 학습 후
+# python test_work.py 5  # 5교시 · run4 최종 시험 후
+# python test_work.py 6  # 6교시 · 모델 복원 후
+# python test_work.py 7  # 7교시 · Agent 검사
+# python test_work.py 8  # 8교시 · 통합 검사
+# 3~5교시 결과 폴더를 변경한 경우에만 --out으로 지정하세요. 예를 들어 4교시라면 다음과 같습니다.
+# python test_work.py 4 --out run4_new
+# 7교시 실제 서버 요청은 existing_app.py 상단을 따르세요. 8교시 검사는 check.py --full을 포함합니다.
+
 """채운 과제의 결과를 빠르게 검사합니다. 한 교시씩 순서대로 실행합니다."""
 from pathlib import Path
 from lab import ROOT, require

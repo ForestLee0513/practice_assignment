@@ -16,31 +16,31 @@ MCP의 초기화, 목록, 호출, 잘못된 인자 처리를 따라가세요. �
 
 ### 20261230-A-07-01　예측 전용 호출부 교체하기 [필수]
 
-`model_slot.py` · 배포본 34행 부근에서 `20261230-A-07-01` 검색
+`model_slot.py` · 배포본 43행 부근에서 `20261230-A-07-01` 검색
 
 provider에는 고정 응답을 주는 ChatForecast 또는 실제 AI Core가 전달됩니다. req로 공통 invoke를 호출하세요. 반환 사전을 Pydantic의 Answer로 검증해 객체 answer에 담으세요. 모델명을 직접 적지 마세요.
 
 ### 20261230-A-07-02　도구 입력 스키마를 업무별로 정리하기 [필수]
 
-`mcp_stdio.py` · 배포본 19행 부근에서 `20261230-A-07-02` 검색
+`mcp_stdio.py` · 배포본 30행 부근에서 `20261230-A-07-02` 검색
 
 schema는 요청 모델에서 생성한 JSON Schema입니다. 도구 이름으로 결정되는 task를 properties와 required 두 곳에서 제거하세요. 목록 조회 시 표는 values, 사진은 image_b64, 전력은 days만 필수로 남아야 합니다.
 
 ### 20261230-A-07-03　MCP 요청을 AI Core로 연결하기 [필수]
 
-`mcp_stdio.py` · 배포본 33행 부근에서 `20261230-A-07-03` 검색
+`mcp_stdio.py` · 배포본 44행 부근에서 `20261230-A-07-03` 검색
 
 도구 이름에 맞는 요청 클래스 cls와 업무명 task가 이미 정해졌습니다. params에서 arguments 사전을 꺼내 요청 객체 req를 생성하세요. 공통 추론기로 실행해 result에 저장합니다. 잘못된 날짜는 아래 예외 처리로 전달하세요.
 
 ### 20261230-A-07-04　초기화 완료 알림 보내기 [필수]
 
-`mcp_client.py` · 배포본 46행 부근에서 `20261230-A-07-04` 검색
+`mcp_client.py` · 배포본 57행 부근에서 `20261230-A-07-04` 검색
 
 initialize 응답 검증이 끝났습니다. notifications/initialized에 빈 매개변수 사전을 실어 self.send로 보내세요. 알림 모드를 켜서 ID를 붙이지 않고 응답을 기다리지 않게 하세요. 다음 tools/list가 성공해야 합니다.
 
 ### 20261230-A-07-05　선택한 MCP 도구 호출하기 [필수]
 
-`mcp_client.py` · 배포본 60행 부근에서 `20261230-A-07-05` 검색
+`mcp_client.py` · 배포본 71행 부근에서 `20261230-A-07-05` 검색
 
 name과 args가 준비되었습니다. tools/call 요청의 매개변수에 name과 arguments를 채워 self.send에 전달하세요. 결과 객체를 result에 담습니다. 아래에서 isError를 확인한 뒤 content의 텍스트를 읽습니다.
 

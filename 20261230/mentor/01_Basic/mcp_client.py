@@ -1,3 +1,14 @@
+# 7교시 · 로컬 MCP 서버를 시작하고 요청 전송  |  강사 · Basic
+# Git Bash 실행 경로 · C:\workspace에 압축을 푼 예시입니다. 다른 위치라면 /c/workspace만 바꾸세요.
+# 12/29 실습용 Python으로 새 Git Bash를 여세요. 첫 준비는 lab.py 상단을 따르고 명령 앞의 #은 빼세요.
+# cd "/c/workspace/Day08/mentor/01_Basic"
+# 7교시 시연 전 model_slot.py · service.py에서 해당 교시 해설과 구현을 확인하세요.
+# Git Bash 한 창에서 다음 명령만 실행하세요. HTTP 서버는 필요하지 않습니다.
+# python agent_demo.py --via mcp
+# agent_demo.py가 mcp_client.py를 통해 mcp_stdio.py를 자동으로 시작하고 종료합니다.
+# mcp_stdio.py만 실행하면 입력을 기다립니다. 그때는 Ctrl+C로 종료한 뒤 위 명령을 쓰세요.
+# 응답은 outputs/agent_mcp.json에서 확인합니다.
+
 """같은 로컬 MCP 서버를 여러 호출자가 공유할 수 있도록 세션을 열고 닫습니다."""
 import json,queue,subprocess,sys,threading
 from pathlib import Path

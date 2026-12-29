@@ -1,3 +1,12 @@
+# 6교시 선택 · Advanced 이전 모델을 복원할 때 쓰는 구조  |  강사 · Advanced
+# Git Bash 실행 경로 · C:\workspace에 압축을 푼 예시입니다. 다른 위치라면 /c/workspace만 바꾸세요.
+# 12/29 실습용 Python으로 새 Git Bash를 여세요. 첫 준비는 lab.py 상단을 따르고 명령 앞의 #은 빼세요.
+# cd "/c/workspace/Day08/mentor/03_Advanced"
+# 6교시 과제를 마친 뒤 아래 명령으로 이전 표 모델을 검사합니다. 이 파일은 ai_core.py가 불러옵니다.
+# 이 난이도에 동봉된 이전 표 모델이 이 모듈을 사용합니다. --save 없이 연결 설정을 유지합니다.
+# python connect_project.py --legacy
+# 가중치에 기록된 level이 advanced일 때 이 구조를 사용합니다. 기본 잔차망은 residual_models.py에 있습니다.
+
 """12/28 s05_model과 12/29 s04_model의 추론용 구조를 가져왔습니다."""
 import torch
 from torch import nn

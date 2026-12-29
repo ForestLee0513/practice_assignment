@@ -1,3 +1,18 @@
+# 8교시 · 전력 모델 내보내기와 동료 모델 검증  |  수강생 · Advanced
+# Git Bash 실행 경로 · C:\workspace에 압축을 푼 예시입니다. 다른 위치라면 /c/workspace만 바꾸세요.
+# 12/29 실습용 Python으로 새 Git Bash를 여세요. 첫 준비는 lab.py 상단을 따르고 명령 앞의 #은 빼세요.
+# cd "/c/workspace/Day08/mentee/03_Advanced"
+# 8교시 과제를 저장하고 통합 검사를 마치세요. 이미 통과했다면 ①로 이동합니다.
+# python test_work.py 8
+# ① 내보내기 · transformer를 지정한 예시입니다. run4를 바꿨으면 --source도 맞추세요.
+# python handoff.py export --source run4 --model transformer --folder outputs/share01
+# python handoff.py verify --folder outputs/share01
+# share01이 이미 있다면 두 명령의 폴더를 모두 새 이름으로 바꾸세요. --model을 빼면 검증 1위 모델을 내보냅니다.
+# ② 교환 · share01 안의 manifest.json과 .pt 하나만 전달하세요. 동료의 두 파일을 outputs/received01에 넣은 뒤 실행합니다.
+# python handoff.py verify --folder outputs/received01
+# cat outputs/handoff.json
+# restored_ok가 true인지 확인하고 report.py로 넘어가세요.
+
 """다른 팀이 준 같은 수업 규격의 전력 모델 한 개를 검사합니다. 파이썬 코드를 교환하지 않습니다."""
 from pathlib import Path
 import argparse,hashlib,json,math,shutil
