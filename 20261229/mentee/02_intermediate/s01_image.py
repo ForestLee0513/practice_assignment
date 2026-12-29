@@ -21,7 +21,7 @@ def run(path):
     # 할 일　x 앞에 사진 수를 뜻하는 축 하나를 붙이세요. unsqueeze의 위치로 0을 지정해 batch에
     # 　　　담습니다.
     # 확인　batch.shape은 [1,3,128,128]입니다. 사진 수만 앞에 추가됩니다.
-    raise NotImplementedError("TODO 20261229-I-01-01 · 한 장에 배치 축 추가")
+    batch = x.unsqueeze(0)
     print("사진 → 배치", x.shape, batch.shape)
     assert tuple(batch.shape) == (1, 3, 128, 128)
 
@@ -30,7 +30,9 @@ def run(path):
     # 할 일　원본 image를 높이 96, 너비 160으로 바꾸세요. T.Resize, T.ToTensor,
     # 　　　unsqueeze를 차례로 적용한 한 장의 배치를 rect에 담으세요.
     # 확인　rect는 [1,3,96,160]이며 원소는 46,080개입니다.
-    raise NotImplementedError("TODO 20261229-I-01-02 · 직사각형 관찰")
+    rect = T.Resize((96, 160))(image)
+    rect = T.ToTensor()(rect)
+    rect = rect.unsqueeze(0)
     assert list(rect.shape) == [1, 3, 96, 160]
     print(rect.shape, "원소 수", batch.numel(), "→", rect.numel())
 
