@@ -1,0 +1,11 @@
+{
+  "app_id": "70ff742d2c5a937725942fa13c24573b7056d80d3d97495b3ba13b6ee720d602",
+  "original_id": "76d97e2030f1f15d1006784d1f9e23020bae978eb998250c7121125374f5846f",
+  "agent_sha256": "df948f08ff35e2f18b051d8936fcf3d54a69284b401fff4f75c975ded8c0152c",
+  "python_files": 28,
+  "modified": [
+    "core/preflight.py",
+    "rag/embeddings.py",
+    "rag/reranker.py"
+  ]
+}
