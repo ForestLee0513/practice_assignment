@@ -8,7 +8,9 @@ class State(TypedDict):
     # State에 원문 query, 정리한 문장 clean, 응답 answer를 str로 선언하세요.
     # 문자열 필드는 title: str처럼 씁니다. 초기값은 run()에서 채웁니다.
     # BEGIN 20261231-I-01-01
-    raise NotImplementedError("20261231-I-01-01")
+    query: str
+    clean: str
+    answer: str
     # END 20261231-I-01-01
 
 
@@ -17,7 +19,9 @@ def normalize(state: State) -> dict:
     # state의 query에 strip()을 적용하고 clean 키만 담은 새 딕셔너리를 반환하세요.
     # 원문과 단어 사이의 공백은 유지합니다. " 전력  예측 "의 clean은 "전력  예측"입니다.
     # BEGIN 20261231-I-01-02
-    raise NotImplementedError("20261231-I-01-02")
+    return {
+        "clean": state.get("query").strip()
+    }
     # END 20261231-I-01-02
 
 
@@ -26,7 +30,9 @@ def answer(state: State) -> dict:
     # "접수: " 뒤에 clean의 문장을 붙여 answer 키만 담은 딕셔너리를 반환하세요.
     # clean이 "전력 예측"이면 응답은 "접수: 전력 예측"입니다.
     # BEGIN 20261231-I-01-03
-    raise NotImplementedError("20261231-I-01-03")
+    return {
+        "answer": f"접수: {state.get("clean")}"
+    }
     # END 20261231-I-01-03
 
 
@@ -38,9 +44,11 @@ def run(text: str) -> None:
     # answer(cleaned)의 결과를 reply에, cleaned와 reply를 합친 결과를 final에 담습니다.
     # {**왼쪽, **오른쪽}에서 같은 키는 오른쪽 값이 남습니다. query는 원문과 공백까지 같아야 합니다.
     # BEGIN 20261231-I-01-04
-    raise NotImplementedError("20261231-I-01-04")
+    cleaned = {**initial, **update}
+    reply = answer(cleaned)
+    final = {**cleaned, **reply}
     # END 20261231-I-01-04
-
+    
     print("초기 상태", initial)
     print("normalize 반환", update, "→ 중간 상태", cleaned)
     print("answer 반환", reply, "→ 최종 상태", final)
