@@ -26,7 +26,22 @@ def classify(state: State) -> dict:
     # 두 단어가 없을 때 '기능'이나 '안내'가 있으면 'help', 그 외에는 빈 문장도 'unsupported'입니다.
     # task와 이번 방문을 기록한 trace 목록 ['classify']만 딕셔너리에 담아 반환합니다.
     # BEGIN 20261231-I-03-01
-    raise NotImplementedError("20261231-I-03-01")
+    cleaned_query = state["query"].strip()
+    has_report = "보고서" in cleaned_query
+    has_power = "전력" in cleaned_query
+
+    if has_report and has_power:
+        task = "unsupported"
+    elif has_report:
+        task = "report"
+    elif has_power:
+        task = "power"
+    elif "기능" in cleaned_query or "안내" in cleaned_query:
+        task = "help"
+    else:
+        task = "unsupported"
+
+    return {"task": task, "trace": ["classify"]}
     # END 20261231-I-03-01
 
 
@@ -35,7 +50,7 @@ def choose(state: State) -> Task:
     # classify가 갱신한 state에서 task 값만 꺼내 문자열로 반환하세요.
     # query를 다시 분류하거나 trace에 기록을 더하지 않습니다. 전력 업무의 반환값은 'power'입니다.
     # BEGIN 20261231-I-03-02
-    raise NotImplementedError("20261231-I-03-02")
+    return state['task']
     # END 20261231-I-03-02
 
 
@@ -57,21 +72,24 @@ def unsupported(state: State) -> dict:
     # 반환할 딕셔너리에 안내문을 담은 answer와 ['unsupported']를 담은 trace만 넣습니다.
     # 이 경로에서는 report와 power가 모두 실행되지 않아야 합니다.
     # BEGIN 20261231-I-03-03
-    raise NotImplementedError("20261231-I-03-03")
+    return {"answer": "지원되지 않는 기능입니다.", "trace": ["unsupported"]}
     # END 20261231-I-03-03
 
 
 def build_graph():
     builder = StateGraph(State)
+    handlers = {"report": report, "power": power, "help": help_node, "unsupported": unsupported}
     builder.add_node("classify", classify)
     builder.add_edge(START, "classify")
-    handlers = {"report": report, "power": power, "help": help_node, "unsupported": unsupported}
     # TODO 20261231-I-03-04 · 네 노드 등록과 분기 및 종료 연결
     # handlers.items()에서 이름과 함수를 꺼내 builder.add_node로 등록하고 각 노드를 END에 연결하세요.
     # add_conditional_edges에 'classify', choose, 경로 딕셔너리를 넘깁니다.
     # handlers의 각 이름을 같은 이름의 노드에 연결합니다. 안내 요청도 trace 길이가 2여야 합니다.
     # BEGIN 20261231-I-03-04
-    raise NotImplementedError("20261231-I-03-04")
+    for name, handler in handlers.items():
+        builder.add_node(name, handler)
+        builder.add_edge(name, END)
+    builder.add_conditional_edges("classify", choose, {name: name for name in handlers})
     # END 20261231-I-03-04
     return builder.compile()
 
