@@ -18,7 +18,15 @@ def validate(state: State) -> dict:
     # 내용이 없으면 error에 "empty_query", 있으면 빈 문자열을 넣습니다.
     # 원문은 건드리지 않고 error 키만 담은 딕셔너리를 반환합니다.
     # BEGIN 20261231-I-02-01
-    raise NotImplementedError("20261231-I-02-01")
+    cleaned_query = state.get("query").strip()
+    is_empty = cleaned_query == ""
+
+    if is_empty:
+        return {
+            "error": "empty_query"
+        }
+
+    return state
     # END 20261231-I-02-01
 
 
@@ -32,7 +40,16 @@ def answer(state: State) -> dict:
     # error가 있으면 "요청을 입력하세요.", 없으면 "접수: " 뒤에 clean을 붙여 응답을 만드세요.
     # 두 경우 모두 answer 키만 담은 딕셔너리를 반환합니다.
     # BEGIN 20261231-I-02-02
-    raise NotImplementedError("20261231-I-02-02")
+    error = state.get("error")
+
+    if error == "empty_query":
+        return {
+            "answer": "요청을 입력하세요."
+        }
+
+    return {
+        "answer": f"접수: {state.get("clean")}"
+    }
     # END 20261231-I-02-02
 
 
@@ -42,7 +59,15 @@ def build_graph():
     # builder.add_node에 등록명과 함수 자체를 넘겨 세 노드를 등록하세요.
     # "validate"에는 validate, "normalize"에는 normalize, "respond"에는 answer를 연결합니다.
     # BEGIN 20261231-I-02-03
-    raise NotImplementedError("20261231-I-02-03")
+    builder.add_node("validate", validate)
+    builder.add_node("normalize", normalize)
+    builder.add_node("respond", answer)
+
+    builder.add_edge(START, "validate")
+    builder.add_edge("validate", "normalize")
+    builder.add_edge("normalize", "respond")
+    builder.add_edge("respond", END)
+
     # END 20261231-I-02-03
 
     # TODO 20261231-I-02-04 · 고정 Edge 구성과 컴파일
@@ -50,7 +75,7 @@ def build_graph():
     # 네 간선을 모두 만든 뒤 builder.compile()의 결과를 반환합니다.
     # 실행하면 출력되는 Mermaid 텍스트에서 네 화살표를 확인하세요.
     # BEGIN 20261231-I-02-04
-    raise NotImplementedError("20261231-I-02-04")
+    return builder.compile()
     # END 20261231-I-02-04
 
 
