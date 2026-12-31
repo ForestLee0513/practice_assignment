@@ -28,7 +28,9 @@ def read_outcome(outcomes: list[Outcome], index: int) -> Outcome:
     # index가 0 이상이고 목록 길이보다 작을 때만 해당 항목을 반환합니다. 그 외에는 'permanent'입니다.
     # 원래 목록은 그대로 둡니다. ['temporary', 'ok']에서 index가 1이면 'ok'입니다.
     # BEGIN 20261231-I-04-01
-    raise NotImplementedError("20261231-I-04-01")
+    if 0 <= index < len(outcomes):
+        return outcomes[index]
+    return "permanent"
     # END 20261231-I-04-01
 
 
@@ -38,7 +40,9 @@ def execute(state: State) -> dict:
     # 반환할 딕셔너리에는 status에 이번 결과, attempts에 1을 더한 횟수, trace에 ['execute']를 넣습니다.
     # 첫 결과가 실패여도 attempts는 1입니다. 이전 trace는 다시 넣지 않습니다.
     # BEGIN 20261231-I-04-02
-    raise NotImplementedError("20261231-I-04-02")
+    previous = state["attempts"]
+    outcome = read_outcome(state["outcomes"], previous)
+    return {"status": outcome, "attempts": previous + 1, "trace": ["execute"]}
     # END 20261231-I-04-02
 
 
@@ -47,7 +51,12 @@ def after_verify(state: State) -> Literal["retry", "finish"]:
     # task가 'power', status가 'temporary', attempts가 MAX_ATTEMPTS 미만일 때만 'retry'를 반환하세요.
     # 나머지는 'finish'입니다. 전력의 두 번째 일시 오류와 보고서의 첫 일시 오류도 종료합니다.
     # BEGIN 20261231-I-04-03
-    raise NotImplementedError("20261231-I-04-03")
+    is_power = state["task"] == "power"
+    is_temporary = state["status"] == "temporary"
+    can_retry = state["attempts"] < MAX_ATTEMPTS
+    if is_power and is_temporary and can_retry:
+        return "retry"
+    return "finish"
     # END 20261231-I-04-03
 
 
@@ -67,7 +76,8 @@ def build_graph():
     # 'retry'는 'execute', 'finish'는 'finish'에 연결합니다. execute의 고정 간선은 없습니다.
     # finish에서 END로 연결하세요. 재시도 후 성공하면 execute → execute → finish 순서입니다.
     # BEGIN 20261231-I-04-04
-    raise NotImplementedError("20261231-I-04-04")
+    builder.add_conditional_edges("execute", after_verify, {"retry": "execute", "finish": "finish"})
+    builder.add_edge("finish", END)
     # END 20261231-I-04-04
     return builder.compile()
 
